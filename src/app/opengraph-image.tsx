@@ -1,14 +1,15 @@
 import { ImageResponse } from "next/og";
 
-import { BASE_LOCATION, HERO, SITE } from "@/data/portfolio";
-import { formatLatLon } from "@/lib/geo";
+import { getProfile } from "@/lib/content.server";
 
-export const alt = SITE.title;
+export const alt = "Gabriele Regina — portfolio";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Social card rendered at build time — same title-block language as the site. */
-export default function OpengraphImage() {
+/** Social card generated at build time from the profile content. */
+export default async function OpengraphImage() {
+  const profile = await getProfile();
+
   return new ImageResponse(
     (
       <div
@@ -18,34 +19,20 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: 64,
-          color: "#E4E4E7",
-          backgroundColor: "#09090B",
-          backgroundImage:
-            "linear-gradient(rgba(228,228,231,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(228,228,231,0.06) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
+          padding: 72,
+          backgroundColor: "#ffffff",
+          color: "#0a0a0a",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, letterSpacing: 4 }}>
-          <div style={{ display: "flex" }}>
-            <span style={{ color: "#F59E0B" }}>SEC // 01</span>
-            <span style={{ marginLeft: 18 }}>PRECISION IN MOTION</span>
-          </div>
-          <span style={{ color: "#A1A1AA" }}>{SITE.revision}</span>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#5f5f5f" }}>
+          <span>{profile.location}</span>
+          <span>Portfolio</span>
         </div>
-
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", width: 120, height: 8, backgroundColor: "#F59E0B", marginBottom: 28 }} />
-          <span style={{ fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -5 }}>{HERO.name.first}</span>
-          <span style={{ fontSize: 138, fontWeight: 800, lineHeight: 0.92, letterSpacing: -5, color: "#F59E0B" }}>
-            {HERO.name.last}
-          </span>
+          <span style={{ fontSize: 132, fontWeight: 700, lineHeight: 0.95, letterSpacing: -6 }}>{profile.name}</span>
+          <span style={{ marginTop: 28, fontSize: 32 }}>{profile.roles.join("  /  ")}</span>
         </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", fontSize: 24 }}>
-          <span style={{ maxWidth: 760, lineHeight: 1.35 }}>{HERO.tagline.join("  •  ")}</span>
-          <span style={{ color: "#A1A1AA", fontSize: 20, letterSpacing: 2 }}>{formatLatLon(BASE_LOCATION)}</span>
-        </div>
+        <div style={{ display: "flex", height: 2, backgroundColor: "#0a0a0a" }} />
       </div>
     ),
     size,

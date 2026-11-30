@@ -1,35 +1,23 @@
 import type { ReactNode } from "react";
 
-import BlueprintBackground from "@/components/BlueprintBackground";
-import Nav from "@/components/Nav";
-import Preloader from "@/components/Preloader";
-import SmoothScroll from "@/components/SmoothScroll";
-import TelemetryCursor from "@/components/TelemetryCursor";
-import { SvgDefs } from "@/components/visuals/SvgDefs";
+import { Footer } from "@/components/Footer";
+import { Nav } from "@/components/Nav";
+import { getProfile } from "@/lib/content.server";
 
-/**
- * Chrome for the interactive site: blueprint backdrop, smooth scrolling,
- * boot shutter, navigation and the telemetry cursor. The print-ready CV lives
- * in a sibling route group so none of this wraps it.
- */
-export default function SiteLayout({ children }: { children: ReactNode }) {
+export default async function SiteLayout({ children }: { children: ReactNode }) {
+  const profile = await getProfile();
+
   return (
     <>
-      {/* Without JavaScript nothing can open the boot shutter — never show it. */}
-      <noscript>
-        <style>{`.preloader{display:none!important}`}</style>
-      </noscript>
-      <a href="#main" className="skip-link">
+      <a
+        href="#main"
+        className="fixed left-3 top-3 z-50 -translate-y-20 rounded-full bg-fg px-4 py-2 text-sm text-bg focus:translate-y-0"
+      >
         Skip to content
       </a>
-      <SvgDefs />
-      <BlueprintBackground />
-      <SmoothScroll>
-        <Preloader />
-        <Nav />
-        {children}
-      </SmoothScroll>
-      <TelemetryCursor />
+      <Nav name={profile.name} linkedin={profile.linkedin} />
+      <main id="main">{children}</main>
+      <Footer profile={profile} />
     </>
   );
 }

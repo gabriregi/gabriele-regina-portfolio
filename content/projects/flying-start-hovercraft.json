@@ -1,0 +1,28 @@
+{
+  "title": "Flying Start Hovercraft",
+  "context": "Year 1 · Design & Race",
+  "role": "",
+  "summary": "First-year mechanical design, aerodynamics, and competitive racing build.",
+  "tags": [
+    "Mechanical design",
+    "Aerodynamics",
+    "Racing"
+  ],
+  "details": [
+    {
+      "label": "Program",
+      "value": "First-year “Flying Start” build"
+    },
+    {
+      "label": "Scope",
+      "value": "Mechanical design · aerodynamics"
+    },
+    {
+      "label": "Validation",
+      "value": "Competitive racing"
+    }
+  ],
+  "cover": null,
+  "links": [],
+  "order": 4
+}

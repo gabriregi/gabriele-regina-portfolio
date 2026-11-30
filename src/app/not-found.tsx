@@ -2,17 +2,15 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-obsidian px-6 text-center text-titanium">
-      <p className="telemetry text-amber">ERR // 404 — COORDINATES OUT OF RANGE</p>
-      <h1 className="font-display text-[clamp(4rem,18vw,13rem)] font-extrabold leading-[0.8] tracking-[-0.05em]">
-        4<span className="text-outline-amber">0</span>4
-      </h1>
-      <p className="max-w-[40ch] text-fog">This sheet is not part of the drawing set.</p>
+    <main className="mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-5 md:px-8">
+      <p className="label">Error 404</p>
+      <h1 className="mt-6 text-[clamp(4rem,16vw,11rem)] font-semibold leading-[0.85] tracking-[-0.06em]">404</h1>
+      <p className="mt-6 text-lg text-muted">This page does not exist.</p>
       <Link
         href="/"
-        className="telemetry inline-flex h-12 items-center rounded-full bg-amber px-7 font-semibold text-obsidian"
+        className="mt-10 inline-flex h-12 w-fit items-center rounded-full bg-fg px-6 text-sm font-medium text-bg transition-opacity hover:opacity-85"
       >
-        RETURN TO BASE
+        Back to the homepage
       </Link>
     </main>
   );

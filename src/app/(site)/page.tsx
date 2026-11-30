@@ -1,35 +1,44 @@
-import CareerTimeline from "@/components/CareerTimeline";
-import CombatArena from "@/components/CombatArena";
-import ContactTerminal from "@/components/ContactTerminal";
-import EngineeringHorizontal from "@/components/EngineeringHorizontal";
-import Hero from "@/components/Hero";
-import MusicEqualizer from "@/components/MusicEqualizer";
-import TravelGallery from "@/components/TravelGallery";
-import { BASE_LOCATION, HERO, LAB, SITE, SOCIAL_LINKS } from "@/data/portfolio";
-import { resolveCv, resolveMedia } from "@/lib/media.server";
+import { Experience } from "@/components/sections/Experience";
+import { Hero } from "@/components/sections/Hero";
+import { Highlights } from "@/components/sections/Highlights";
+import { Music } from "@/components/sections/Music";
+import { PhotoPreview } from "@/components/sections/PhotoPreview";
+import { Projects } from "@/components/sections/Projects";
+import {
+  getEducation,
+  getExperience,
+  getMartialArts,
+  getPhotos,
+  getProfile,
+  getProjects,
+  getSite,
+  getTravel,
+  SITE_URL,
+} from "@/lib/content.server";
 
-/** schema.org Person — helps search engines connect the site to the LinkedIn profile. */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: SITE.name,
-  url: SITE.url,
-  description: HERO.bio,
-  jobTitle: HERO.tagline[0],
-  alumniOf: { "@type": "CollegeOrUniversity", name: LAB.education[0].school },
-  knowsAbout: LAB.toolchain.map((tool) => tool.name),
-  homeLocation: {
-    "@type": "Place",
-    name: "Eindhoven, Netherlands",
-    geo: { "@type": "GeoCoordinates", latitude: BASE_LOCATION.lat, longitude: BASE_LOCATION.lon },
-  },
-  sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github, SOCIAL_LINKS.instagram].filter(Boolean),
-};
+export default async function Home() {
+  const [profile, site, projects, experience, education, martialArts, travel, photos] = await Promise.all([
+    getProfile(),
+    getSite(),
+    getProjects(),
+    getExperience(),
+    getEducation(),
+    getMartialArts(),
+    getTravel(),
+    getPhotos(),
+  ]);
 
-export default function Home() {
-  // Resolved on the server: which media slots have real photos, and whether the CV exists.
-  const media = resolveMedia();
-  const cv = resolveCv();
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    url: SITE_URL,
+    description: profile.bio,
+    jobTitle: profile.roles[0],
+    alumniOf: education.map((item) => ({ "@type": "EducationalOrganization", name: item.school })),
+    knowsAbout: profile.skills.map((skill) => skill.name),
+    sameAs: [profile.linkedin, profile.github, profile.instagram].filter(Boolean),
+  };
 
   return (
     <>
@@ -37,15 +46,20 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      <main id="main" className="relative z-10">
-        <Hero />
-        <EngineeringHorizontal media={media} />
-        <CareerTimeline />
-        <CombatArena media={media} />
-        <MusicEqualizer />
-        <TravelGallery media={media} />
-      </main>
-      <ContactTerminal cv={cv} />
+      <Hero profile={profile} />
+      <Projects projects={projects} intro={site.projectsIntro} />
+      <Experience profile={profile} experience={experience} education={education} />
+      <Highlights
+        id="martial-arts"
+        index="03 — Kickboxing & Muay Thai"
+        title="In the ring"
+        intro={site.martialArtsIntro}
+        items={martialArts}
+        variant="feature"
+      />
+      <Highlights id="travel" index="04 — Travel" title="Travel" intro={site.travelIntro} items={travel} variant="compact" />
+      <PhotoPreview photos={photos} intro={site.photographyIntro} />
+      <Music intro={site.musicIntro} note={profile.music} />
     </>
   );
 }

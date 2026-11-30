@@ -1,0 +1,28 @@
+{
+  "title": "GreenLift",
+  "context": "Fontys · Product Pitch",
+  "role": "",
+  "summary": "Gravity-driven automatic plant watering system designed and pitched at Fontys.",
+  "tags": [
+    "Product design",
+    "Gravity-fed",
+    "Pitch"
+  ],
+  "details": [
+    {
+      "label": "Principle",
+      "value": "Gravity-driven automatic watering"
+    },
+    {
+      "label": "Deliverable",
+      "value": "System design + pitch"
+    },
+    {
+      "label": "Venue",
+      "value": "Fontys University of Applied Sciences"
+    }
+  ],
+  "cover": null,
+  "links": [],
+  "order": 3
+}
