@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { SITE } from "@/data/portfolio";
+import { SITE_URL } from "@/lib/content.server";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: SITE.url, changeFrequency: "monthly", priority: 1 }];
+  return [
+    { url: SITE_URL, changeFrequency: "monthly", priority: 1 },
+    { url: `${SITE_URL}/photography`, changeFrequency: "monthly", priority: 0.7 },
+  ];
 }

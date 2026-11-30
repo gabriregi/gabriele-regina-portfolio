@@ -3,18 +3,56 @@
 /* ──────────────────────────────────────────────────────────────────────────
  *  DESIGN TOKENS — "Industrial precision meets kinetic combat"
  * ────────────────────────────────────────────────────────────────────────── */
+/* Dark mode follows the `.dark` class set by next-themes (dark is the default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Palette as RGB channels so every token also works with alpha (`bg-obsidian/70`).
+   DARK = the original engineering HUD (unchanged). LIGHT = drafting paper. */
+:root,
+.dark {
+  --c-obsidian: 9 9 11;
+  --c-ink: 12 12 15;
+  --c-carbon: 24 24 27;
+  --c-graphite: 39 39 42;
+  --c-steel: 63 63 70;
+  --c-ash: 113 113 122;
+  --c-fog: 161 161 170;
+  --c-titanium: 228 228 231;
+  --c-amber: 245 158 11;
+  --c-copper: 180 83 9;
+  --c-ember: 234 88 12;
+  --c-shade: 0 0 0;
+  --scheme: dark;
+}
+
+.light {
+  --c-obsidian: 244 241 234; /* warm drafting paper */
+  --c-ink: 238 234 225;
+  --c-carbon: 228 223 212;
+  --c-graphite: 214 208 195;
+  --c-steel: 168 162 148;
+  --c-ash: 112 106 96;
+  --c-fog: 74 70 63;
+  --c-titanium: 23 21 17; /* ink */
+  --c-amber: 217 119 6; /* same amber family, deepened for contrast on paper */
+  --c-copper: 154 52 18;
+  --c-ember: 194 65 12;
+  --c-shade: 120 100 60;
+  --scheme: light;
+}
+
 @theme inline {
-  --color-obsidian: #09090b;
-  --color-ink: #0c0c0f;
-  --color-carbon: #18181b;
-  --color-graphite: #27272a;
-  --color-steel: #3f3f46;
-  --color-ash: #71717a;
-  --color-fog: #a1a1aa;
-  --color-titanium: #e4e4e7;
-  --color-amber: #f59e0b;
-  --color-copper: #b45309;
-  --color-ember: #ea580c;
+  --color-obsidian: rgb(var(--c-obsidian));
+  --color-ink: rgb(var(--c-ink));
+  --color-carbon: rgb(var(--c-carbon));
+  --color-graphite: rgb(var(--c-graphite));
+  --color-steel: rgb(var(--c-steel));
+  --color-ash: rgb(var(--c-ash));
+  --color-fog: rgb(var(--c-fog));
+  --color-titanium: rgb(var(--c-titanium));
+  --color-amber: rgb(var(--c-amber));
+  --color-copper: rgb(var(--c-copper));
+  --color-ember: rgb(var(--c-ember));
 
   --font-display: var(--font-syne), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -33,11 +71,11 @@
   html {
     background: var(--color-obsidian);
     color: var(--color-titanium);
-    color-scheme: dark;
+    color-scheme: var(--scheme);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     scrollbar-gutter: stable;
-    scrollbar-color: #3f3f46 #09090b;
+    scrollbar-color: rgb(var(--c-steel)) rgb(var(--c-obsidian));
     scrollbar-width: thin;
   }
 
@@ -66,11 +104,11 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #09090b;
+    background: rgb(var(--c-obsidian));
   }
   ::-webkit-scrollbar-thumb {
-    background: #27272a;
-    border: 2px solid #09090b;
+    background: rgb(var(--c-graphite));
+    border: 2px solid rgb(var(--c-obsidian));
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -129,7 +167,7 @@
   }
   .text-outline-dim {
     color: transparent;
-    -webkit-text-stroke: 1px rgba(228, 228, 231, 0.14);
+    -webkit-text-stroke: 1px rgb(var(--c-titanium) / 0.14);
   }
   .text-outline-amber {
     color: transparent;
@@ -158,10 +196,10 @@
    * ────────────────────────────────────────────────────────────────────────── */
   .bp-grid-lit {
     background-image:
-      linear-gradient(to right, rgba(245, 158, 11, 0.2) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(245, 158, 11, 0.2) 1px, transparent 1px),
-      linear-gradient(to right, rgba(245, 158, 11, 0.42) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(245, 158, 11, 0.42) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--c-amber) / 0.2) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-amber) / 0.2) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--c-amber) / 0.42) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-amber) / 0.42) 1px, transparent 1px);
     background-size:
       24px 24px,
       24px 24px,
@@ -172,10 +210,10 @@
 
   .bp-grid-dim {
     background-image:
-      linear-gradient(to right, rgba(228, 228, 231, 0.028) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(228, 228, 231, 0.028) 1px, transparent 1px),
-      linear-gradient(to right, rgba(228, 228, 231, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(228, 228, 231, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--c-titanium) / 0.028) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-titanium) / 0.028) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--c-titanium) / 0.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-titanium) / 0.055) 1px, transparent 1px);
     background-size:
       24px 24px,
       24px 24px,
@@ -198,17 +236,17 @@
     will-change: transform;
     background: radial-gradient(
       circle 105px at 50% 50%,
-      rgba(9, 9, 11, 0) 0%,
-      rgba(9, 9, 11, 0.55) 38%,
-      rgba(9, 9, 11, 0.92) 72%,
-      #09090b 100%
+      rgb(var(--c-obsidian) / 0) 0%,
+      rgb(var(--c-obsidian) / 0.55) 38%,
+      rgb(var(--c-obsidian) / 0.92) 72%,
+      rgb(var(--c-obsidian)) 100%
     );
   }
 
   .bp-vignette {
     background:
-      radial-gradient(120% 90% at 50% 0%, rgba(245, 158, 11, 0.045), transparent 60%),
-      radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+      radial-gradient(120% 90% at 50% 0%, rgb(var(--c-amber) / 0.045), transparent 60%),
+      radial-gradient(140% 120% at 50% 50%, transparent 55%, rgb(var(--c-shade) / 0.55) 100%);
   }
 
   .noise {
@@ -253,14 +291,14 @@
   }
 
   .hairline-x {
-    background-image: linear-gradient(to right, transparent, rgba(228, 228, 231, 0.18) 20%, rgba(228, 228, 231, 0.18) 80%, transparent);
+    background-image: linear-gradient(to right, transparent, rgb(var(--c-titanium) / 0.18) 20%, rgb(var(--c-titanium) / 0.18) 80%, transparent);
   }
 
   /* Ruler ticks for HUD edges */
   .ruler-x {
     background-image:
-      linear-gradient(to right, rgba(228, 228, 231, 0.35) 1px, transparent 1px),
-      linear-gradient(to right, rgba(228, 228, 231, 0.18) 1px, transparent 1px);
+      linear-gradient(to right, rgb(var(--c-titanium) / 0.35) 1px, transparent 1px),
+      linear-gradient(to right, rgb(var(--c-titanium) / 0.18) 1px, transparent 1px);
     background-size:
       80px 100%,
       8px 45%;
@@ -269,8 +307,8 @@
   }
   .ruler-y {
     background-image:
-      linear-gradient(to bottom, rgba(228, 228, 231, 0.35) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(228, 228, 231, 0.18) 1px, transparent 1px);
+      linear-gradient(to bottom, rgb(var(--c-titanium) / 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--c-titanium) / 0.18) 1px, transparent 1px);
     background-size:
       100% 80px,
       45% 8px;
@@ -287,7 +325,7 @@
     overflow: hidden;
     padding: 1px;
     border-radius: 14px;
-    background: rgba(228, 228, 231, 0.075);
+    background: rgb(var(--c-titanium) / 0.075);
   }
   .bento > .glow-blob {
     position: absolute;
@@ -304,9 +342,9 @@
     transition: opacity 0.4s ease;
     background: radial-gradient(
       closest-side,
-      rgba(245, 158, 11, 0.95) 0%,
-      rgba(245, 158, 11, 0.45) 35%,
-      rgba(245, 158, 11, 0) 100%
+      rgb(var(--c-amber) / 0.95) 0%,
+      rgb(var(--c-amber) / 0.45) 35%,
+      rgb(var(--c-amber) / 0) 100%
     );
   }
   .bento > .bento-inner {
@@ -314,14 +352,14 @@
     z-index: 1;
     height: 100%;
     border-radius: 13px;
-    background: rgba(12, 12, 15, 0.945);
+    background: rgb(var(--c-ink) / 0.945);
   }
   .bento[data-tone="titanium"] > .glow-blob {
     background: radial-gradient(
       closest-side,
       rgba(255, 255, 255, 0.95) 0%,
-      rgba(228, 228, 231, 0.4) 35%,
-      rgba(228, 228, 231, 0) 100%
+      rgb(var(--c-titanium) / 0.4) 35%,
+      rgb(var(--c-titanium) / 0) 100%
     );
   }
 
@@ -334,14 +372,14 @@
     grid-auto-columns: max-content;
     width: max-content;
     max-width: 100%;
-    border: 1px solid rgba(228, 228, 231, 0.16);
-    background: rgba(9, 9, 11, 0.6);
+    border: 1px solid rgb(var(--c-titanium) / 0.16);
+    background: rgb(var(--c-obsidian) / 0.6);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
   }
   .title-block > * {
     padding: 7px 12px;
-    border-left: 1px solid rgba(228, 228, 231, 0.16);
+    border-left: 1px solid rgb(var(--c-titanium) / 0.16);
     white-space: nowrap;
   }
   .title-block > *:first-child {
@@ -385,7 +423,7 @@
     opacity: 0;
     transition: opacity 0.35s ease;
     will-change: transform, opacity;
-    background: radial-gradient(closest-side, rgba(245, 158, 11, 0.55), rgba(245, 158, 11, 0));
+    background: radial-gradient(closest-side, rgb(var(--c-amber) / 0.55), rgb(var(--c-amber) / 0));
   }
   .mag-btn:hover > .mag-glow,
   .mag-btn:focus-visible > .mag-glow {
@@ -448,12 +486,12 @@
     margin: -3px 0 0 -3px;
     border-radius: 50%;
     background: var(--color-amber);
-    box-shadow: 0 0 12px rgba(245, 158, 11, 0.9);
+    box-shadow: 0 0 12px rgb(var(--c-amber) / 0.9);
   }
   .tc-corner {
     width: 9px;
     height: 9px;
-    border: 0 solid rgba(228, 228, 231, 0.9);
+    border: 0 solid rgb(var(--c-titanium) / 0.9);
     transition: border-color 0.2s ease;
   }
   .tcursor.is-active .tc-corner {
@@ -481,10 +519,10 @@
   .tc-readout {
     font: 500 10px/1.35 var(--font-mono);
     letter-spacing: 0.12em;
-    color: rgba(228, 228, 231, 0.75);
+    color: rgb(var(--c-titanium) / 0.75);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 1px 6px rgba(9, 9, 11, 0.9);
+    text-shadow: 0 1px 6px rgb(var(--c-obsidian) / 0.9);
   }
   .tc-readout .tc-label {
     display: block;
@@ -509,8 +547,8 @@
     width: 100%;
     transform-origin: 50% 0%;
     will-change: transform;
-    background: linear-gradient(180deg, #0b0b0e 0%, #09090b 100%);
-    box-shadow: inset 0 -1px 0 rgba(245, 158, 11, 0.22);
+    background: linear-gradient(180deg, #0b0b0e 0%, rgb(var(--c-obsidian)) 100%);
+    box-shadow: inset 0 -1px 0 rgb(var(--c-amber) / 0.22);
   }
 }
 
@@ -632,7 +670,7 @@
 
   /* Arena — strike counters */
   .tally {
-    stroke: #3f3f46;
+    stroke: rgb(var(--c-steel));
     transition: stroke 0.18s ease;
   }
   .tally.is-hit {
@@ -653,7 +691,7 @@
   }
   .tally-rank.is-hit {
     color: var(--color-titanium);
-    border-color: rgba(228, 228, 231, 0.35);
+    border-color: rgb(var(--c-titanium) / 0.35);
   }
 
   /* Vinyl */
@@ -669,7 +707,7 @@
       rgba(255, 255, 255, 0.1) 18deg,
       transparent 46deg,
       transparent 180deg,
-      rgba(245, 158, 11, 0.09) 200deg,
+      rgb(var(--c-amber) / 0.09) 200deg,
       transparent 232deg,
       transparent 360deg
     );
@@ -731,4 +769,61 @@
   .sheen::after {
     display: none;
   }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+ *  LIGHT MODE — drafting paper. Only surfaces that hard-code dark values
+ *  need overrides; everything else follows the token variables above.
+ * ────────────────────────────────────────────────────────────────────────── */
+.light .carbon-weave {
+  background-color: rgb(var(--c-ink));
+  background-image:
+    linear-gradient(to right, rgb(var(--c-titanium) / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--c-titanium) / 0.045) 1px, transparent 1px);
+  background-position: 0 0;
+  background-size: 16px 16px;
+}
+.light .pl-slat {
+  background: linear-gradient(180deg, rgb(var(--c-ink)) 0%, rgb(var(--c-obsidian)) 100%);
+}
+.light .bento > .bento-inner {
+  background: rgb(var(--c-obsidian) / 0.92);
+}
+.light .noise {
+  opacity: 0.025;
+}
+.light .bp-vignette {
+  background: radial-gradient(120% 90% at 50% 0%, rgb(var(--c-amber) / 0.05), transparent 60%);
+}
+.light .sheen::after {
+  background: linear-gradient(105deg, transparent 35%, rgb(var(--c-amber) / 0.12) 50%, transparent 65%);
+}
+
+/* Inline SVG drawings (blueprints, hero fallback, strike pad, tonearm) use the
+   original dark-theme hex colours as attributes; remap them to ink on paper. */
+.light svg[stroke="#e4e4e7" i],
+.light svg [stroke="#e4e4e7" i] {
+  stroke: rgb(var(--c-titanium));
+}
+.light svg [fill="#e4e4e7" i] {
+  fill: rgb(var(--c-titanium));
+}
+.light svg [fill="#0b0b0e" i],
+.light svg [fill="#09090b" i],
+.light svg [fill="#08080a" i],
+.light svg [fill="#18181b" i] {
+  fill: rgb(var(--c-ink));
+}
+.light svg [fill="#a1a1aa" i] {
+  fill: rgb(var(--c-fog));
+}
+.light svg [fill="#71717a" i] {
+  fill: rgb(var(--c-ash));
+}
+.light svg [stroke="#3f3f46" i],
+.light svg [stroke="#52525b" i] {
+  stroke: rgb(var(--c-steel));
+}
+.light svg [fill="#3f3f46" i] {
+  fill: rgb(var(--c-steel));
 }

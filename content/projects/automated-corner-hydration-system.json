@@ -1,0 +1,33 @@
+{
+  "title": "Automated Corner Hydration System",
+  "context": "Mechatronics · Combat Sports",
+  "role": "",
+  "summary": "Closed-loop Arduino + Simulink state-machine mechatronic unit built for automated athletic corner hydration.",
+  "tags": [
+    "Arduino",
+    "State machine",
+    "Closed loop"
+  ],
+  "details": [
+    {
+      "label": "Control",
+      "value": "Closed-loop state machine"
+    },
+    {
+      "label": "Platform",
+      "value": "Arduino + Simulink"
+    },
+    {
+      "label": "Application",
+      "value": "Automated athletic corner hydration"
+    },
+    {
+      "label": "Origin",
+      "value": "Engineering meets the fight corner"
+    }
+  ],
+  "cover": null,
+  "blueprint": "hydration",
+  "links": [],
+  "order": 2
+}

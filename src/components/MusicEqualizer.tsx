@@ -7,7 +7,9 @@ import { SONIC, type Track } from "@/data/portfolio";
 import { SonicEngine } from "@/lib/audio/SonicEngine";
 import { EASE, gsap, MQ, useGSAP } from "@/lib/gsap";
 import { clamp01, cn, pad } from "@/lib/math";
+import type { TimeRange } from "@/lib/spotify.server";
 
+import { deckTrack, SpotifyPanel, useSpotify } from "./SpotifyPanel";
 import { BentoCard, GlowGroup } from "./ui/Bento";
 import { SectionHeading } from "./ui/SectionHeading";
 
@@ -95,7 +97,9 @@ function Equalizer({ engineRef, bpm }: { engineRef: EngineRef; bpm: number }) {
       ctx.clearRect(0, 0, width, height);
 
       // dB guide lines
-      ctx.strokeStyle = "rgba(228,228,231,0.07)";
+      // Theme-aware ink colour (light grey on dark, dark ink on drafting paper).
+      const fg = getComputedStyle(document.documentElement).getPropertyValue("--c-titanium").trim() || "228 228 231";
+      ctx.strokeStyle = `rgb(${fg} / 0.07)`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let g = 1; g < 4; g++) {
@@ -108,13 +112,13 @@ function Equalizer({ engineRef, bpm }: { engineRef: EngineRef; bpm: number }) {
       const gap = width > 560 ? 3 : 2;
       const barWidth = (width - gap * (BANDS - 1)) / BANDS;
       const usable = height - 4;
-      ctx.fillStyle = live && gradient ? gradient : "rgba(228,228,231,0.22)";
+      ctx.fillStyle = live && gradient ? gradient : `rgb(${fg} / 0.22)`;
       for (let i = 0; i < BANDS; i++) {
         const h = Math.max(2, levels[i] * usable);
         const x = i * (barWidth + gap);
         ctx.fillRect(x, height - h, barWidth, h);
       }
-      ctx.fillStyle = live ? "#E4E4E7" : "rgba(245,158,11,0.7)";
+      ctx.fillStyle = live ? `rgb(${fg})` : "rgba(245,158,11,0.7)";
       for (let i = 0; i < BANDS; i++) {
         const y = height - Math.max(2, peaks[i] * usable) - 4;
         ctx.fillRect(i * (barWidth + gap), y, barWidth, 2);
@@ -223,7 +227,7 @@ function TrumpetValves({ engineRef, getEngine }: { engineRef: EngineRef; getEngi
             aria-pressed={down}
             aria-label={`Valve ${index + 1}`}
             data-cursor={`VALVE ${index + 1}`}
-            className="group relative flex h-36 w-14 touch-none select-none flex-col items-center justify-end rounded-md border border-white/12 bg-white/[0.02] pb-2"
+            className="group relative flex h-36 w-14 touch-none select-none flex-col items-center justify-end rounded-md border border-titanium/12 bg-titanium/[0.02] pb-2"
             {...hold(
               () => setValve(index, true),
               () => setValve(index, false),
@@ -240,7 +244,7 @@ function TrumpetValves({ engineRef, getEngine }: { engineRef: EngineRef; getEngi
               <span className={cn("mx-auto block h-3 w-8 rounded-full", down ? "bg-amber" : "bg-titanium")} />
               <span className="mx-auto block h-12 w-1.5 bg-fog/70" />
             </span>
-            <span className="absolute inset-x-2 bottom-8 top-[4.4rem] rounded-sm border border-white/15 bg-obsidian" aria-hidden="true" />
+            <span className="absolute inset-x-2 bottom-8 top-[4.4rem] rounded-sm border border-titanium/15 bg-obsidian" aria-hidden="true" />
             <span className={cn("telemetry relative", down ? "text-amber" : "text-ash")}>{index + 1}</span>
           </button>
         ))}
@@ -251,7 +255,7 @@ function TrumpetValves({ engineRef, getEngine }: { engineRef: EngineRef; getEngi
           data-cursor="BLOW"
           className={cn(
             "telemetry flex h-14 touch-none select-none items-center whitespace-nowrap rounded-md border px-4 transition-colors duration-150",
-            air ? "border-amber bg-amber text-obsidian" : "border-white/12 text-fog hover:border-amber/60 hover:text-amber",
+            air ? "border-amber bg-amber text-obsidian" : "border-titanium/12 text-fog hover:border-amber/60 hover:text-amber",
           )}
           {...hold(
             () => setAir(true),
@@ -321,7 +325,7 @@ function TrackCard({
           data-cursor={live ? "PAUSE" : "CUE"}
           className={cn(
             "telemetry inline-flex h-10 items-center gap-2 rounded-full px-4 transition-colors duration-300",
-            live ? "bg-amber text-obsidian" : "border border-white/15 text-titanium hover:border-amber/70 hover:text-amber",
+            live ? "bg-amber text-obsidian" : "border border-titanium/15 text-titanium hover:border-amber/70 hover:text-amber",
           )}
         >
           {live ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
@@ -337,7 +341,7 @@ function TrackCard({
         href={`https://open.spotify.com/search/${encodeURIComponent(track.query)}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="telemetry mt-4 inline-flex items-center gap-1.5 self-start border-t border-white/[0.07] pt-3 text-[0.6rem] text-ash transition-colors hover:text-amber"
+        className="telemetry mt-4 inline-flex items-center gap-1.5 self-start border-t border-titanium/[0.07] pt-3 text-[0.6rem] text-ash transition-colors hover:text-amber"
       >
         FIND THE ORIGINAL ON SPOTIFY <ArrowUpRight size={11} aria-hidden="true" />
       </a>
@@ -355,6 +359,11 @@ export default function MusicEqualizer() {
   const engineRef = useRef<SonicEngine | null>(null);
   const [activeId, setActiveId] = useState<string>(SONIC.tracks[0].id);
   const [playing, setPlaying] = useState(false);
+  const [range, setRange] = useState<TimeRange>("short_term");
+  // Live Spotify (falls back to the curated rotation when keys aren't set).
+  const spotify = useSpotify(range);
+  const spotifyOn = Boolean(spotify?.configured);
+  const onDeck = deckTrack(spotify);
   const [muted, setMuted] = useState(false);
 
   const tracks: readonly Track[] = SONIC.tracks;
@@ -432,7 +441,7 @@ export default function MusicEqualizer() {
   );
 
   return (
-    <section id="sonic" ref={root} className="relative px-5 py-28 md:px-10 lg:py-32" aria-labelledby="sonic-title">
+    <section id="sonic" ref={root} className="relative px-5 py-32 md:px-10 lg:py-44" aria-labelledby="sonic-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading
           id="sonic-title"
@@ -451,13 +460,13 @@ export default function MusicEqualizer() {
                 <span className="text-amber">DECK A</span> {"//"} 33 1/3 RPM
               </span>
               <span className="flex items-center gap-2">
-                <span className={cn("h-1.5 w-1.5 rounded-full", playing ? "bg-amber shadow-[0_0_10px_rgba(245,158,11,0.9)]" : "bg-steel")} />
+                <span className={cn("h-1.5 w-1.5 rounded-full", playing ? "bg-amber shadow-[0_0_10px_rgb(var(--c-amber)/0.9)]" : "bg-steel")} />
                 {playing ? "PLAYING" : "STOPPED"}
               </span>
             </div>
 
             <div className="relative mx-auto mt-6 aspect-square w-full max-w-[430px]">
-              <span className="absolute inset-0 rounded-full border border-white/10 bg-obsidian shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]" aria-hidden="true" />
+              <span className="absolute inset-0 rounded-full border border-titanium/10 bg-[#0b0b0e] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]" aria-hidden="true" />
               <button
                 type="button"
                 onClick={toggle}
@@ -477,7 +486,11 @@ export default function MusicEqualizer() {
                       </text>
                       <circle cx="100" cy="100" r="50" fill="none" stroke="#09090B" strokeOpacity="0.35" />
                     </svg>
-                    <span className="h-[9%] w-[9%] rounded-full bg-obsidian" />
+                    {onDeck?.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={onDeck.image} alt="" className="absolute inset-[17%] h-[66%] w-[66%] rounded-full object-cover" />
+                    ) : null}
+                    <span className="relative h-[9%] w-[9%] rounded-full bg-obsidian" />
                   </span>
                 </span>
                 <span className="vinyl-sheen pointer-events-none absolute inset-0 block rounded-full" aria-hidden="true" />
@@ -505,23 +518,33 @@ export default function MusicEqualizer() {
                 aria-label={playing ? "Pause" : "Play"}
                 data-magnetic
                 data-cursor={playing ? "PAUSE" : "PLAY"}
-                className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber text-obsidian shadow-[0_14px_40px_-14px_rgba(245,158,11,0.8)]"
+                className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber text-obsidian shadow-[0_14px_40px_-14px_rgb(var(--c-amber)/0.8)]"
               >
                 {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} className="translate-x-px" aria-hidden="true" />}
               </button>
               <div className="min-w-0 flex-1" aria-live="polite">
-                <p className="telemetry text-ash">{playing ? "NOW SPINNING" : "CUED UP"}</p>
-                <p className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[-0.02em] text-titanium">
-                  {active.artists.join(" · ")}
-                </p>
-                <p className="telemetry truncate text-amber">{active.mood}</p>
+                {!playing && onDeck ? (
+                  <>
+                    <p className="telemetry text-ash">{spotify?.nowPlaying?.isPlaying ? "ON SPOTIFY NOW" : "LAST ON SPOTIFY"}</p>
+                    <p className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[-0.02em] text-titanium">{onDeck.title}</p>
+                    <p className="telemetry truncate text-amber">{onDeck.artists}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="telemetry text-ash">{playing ? "NOW SPINNING" : "CUED UP"}</p>
+                    <p className="truncate font-display text-lg font-bold uppercase leading-tight tracking-[-0.02em] text-titanium">
+                      {active.artists.join(" · ")}
+                    </p>
+                    <p className="telemetry truncate text-amber">{active.mood}</p>
+                  </>
+                )}
               </div>
               <button
                 type="button"
                 onClick={toggleMute}
                 aria-label={muted ? "Unmute" : "Mute"}
                 aria-pressed={muted}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-titanium transition-colors hover:border-amber hover:text-amber"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-titanium/15 text-titanium transition-colors hover:border-amber hover:text-amber"
               >
                 {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
               </button>
@@ -541,20 +564,31 @@ export default function MusicEqualizer() {
             <div className="mt-6 min-h-0 flex-1">
               <Equalizer engineRef={engineRef} bpm={active.pulseBpm} />
             </div>
-            <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-ash">{SONIC.disclaimer}</p>
+            <p className="mt-6 max-w-[62ch] text-[13px] leading-relaxed text-ash">
+              {SONIC.disclaimer}
+              {spotify && !spotifyOn ? (
+                <span className="telemetry mt-2 block text-steel">
+                  SPOTIFY {"//"} NOT CONNECTED — RUN <span className="text-fog">npm run spotify:auth</span> (SEE README)
+                </span>
+              ) : null}
+            </p>
           </BentoCard>
 
-          {/* ── Curated rotation ─────────────────────────────────────── */}
-          {tracks.map((track, index) => (
-            <TrackCard
-              key={track.id}
-              track={track}
-              index={index}
-              active={track.id === activeId}
-              playing={playing}
-              onCue={() => cue(track)}
-            />
-          ))}
+          {/* ── Live Spotify, or the curated rotation as fallback ───────── */}
+          {spotify && spotifyOn ? (
+            <SpotifyPanel data={spotify} range={range} onRange={setRange} />
+          ) : (
+            tracks.map((track, index) => (
+              <TrackCard
+                key={track.id}
+                track={track}
+                index={index}
+                active={track.id === activeId}
+                playing={playing}
+                onCue={() => cue(track)}
+              />
+            ))
+          )}
 
           {/* ── Trumpet ──────────────────────────────────────────────── */}
           <BentoCard

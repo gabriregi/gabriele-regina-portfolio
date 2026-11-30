@@ -176,6 +176,9 @@ export function createBlueprintMetalMaterial(
       .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>\n${FRAGMENT_COMPOSITE}`);
   };
   material.customProgramCacheKey = () => PROGRAM_KEY;
+  // Exposed so the assembly can re-ink the blueprint phase for the light theme.
+  material.userData.lineColor = lineColor;
+  material.userData.darkLine = srgb(options.line);
 
   return material;
 }

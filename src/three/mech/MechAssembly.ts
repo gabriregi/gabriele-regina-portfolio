@@ -4,6 +4,7 @@ import { createGearGeometry, createPlateGeometry, createRingGearGeometry } from 
 import {
   createBlueprintMetalMaterial,
   createSharedUniforms,
+  srgb,
   type BlueprintMetalOptions,
   type SharedUniforms,
 } from "./material";
@@ -476,6 +477,21 @@ export class MechAssembly {
     t.sunRpm = (omegaSun * 60) / (Math.PI * 2);
     t.carrierRpm = t.sunRpm / GEAR_RATIO;
     return t;
+  }
+
+  /**
+   * Light theme: the blueprint phase becomes dark ink on drafting paper.
+   * The metallic (PBR) phase is untouched.
+   */
+  setTheme(light: boolean): void {
+    this.uniforms.uFill.value.copy(srgb(light ? "#f4f1ea" : "#0b0b0e"));
+    this.uniforms.uGlow.value.copy(srgb(light ? "#d97706" : "#f59e0b"));
+    for (const [key, material] of this.materials) {
+      const uniform = material.userData.lineColor as THREE.IUniform<THREE.Vector3> | undefined;
+      const dark = material.userData.darkLine as THREE.Vector3 | undefined;
+      if (!uniform || !dark) continue;
+      uniform.value.copy(light ? srgb(key === "amber" ? "#c2680a" : "#1d1b16") : dark);
+    }
   }
 
   /** Line half-width in device pixels (call when DPR changes). */

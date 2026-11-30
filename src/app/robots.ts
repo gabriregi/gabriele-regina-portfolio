@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-import { SITE } from "@/data/portfolio";
+import { SITE_URL } from "@/lib/content.server";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: "/cv" },
-    sitemap: `${SITE.url}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/cv", "/keystatic", "/api/"] },
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

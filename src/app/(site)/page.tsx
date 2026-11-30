@@ -5,31 +5,50 @@ import EngineeringHorizontal from "@/components/EngineeringHorizontal";
 import Hero from "@/components/Hero";
 import MusicEqualizer from "@/components/MusicEqualizer";
 import TravelGallery from "@/components/TravelGallery";
-import { BASE_LOCATION, HERO, LAB, SITE, SOCIAL_LINKS } from "@/data/portfolio";
-import { resolveCv, resolveMedia } from "@/lib/media.server";
+import { BASE_LOCATION } from "@/data/portfolio";
+import {
+  getEducation,
+  getExperience,
+  getMartialArts,
+  getPhotos,
+  getProfile,
+  getProjects,
+  getTravel,
+  resolveCv,
+  SITE_URL,
+} from "@/lib/content.server";
 
-/** schema.org Person — helps search engines connect the site to the LinkedIn profile. */
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: SITE.name,
-  url: SITE.url,
-  description: HERO.bio,
-  jobTitle: HERO.tagline[0],
-  alumniOf: { "@type": "CollegeOrUniversity", name: LAB.education[0].school },
-  knowsAbout: LAB.toolchain.map((tool) => tool.name),
-  homeLocation: {
-    "@type": "Place",
-    name: "Eindhoven, Netherlands",
-    geo: { "@type": "GeoCoordinates", latitude: BASE_LOCATION.lat, longitude: BASE_LOCATION.lon },
-  },
-  sameAs: [SOCIAL_LINKS.linkedin, SOCIAL_LINKS.github, SOCIAL_LINKS.instagram].filter(Boolean),
-};
-
-export default function Home() {
-  // Resolved on the server: which media slots have real photos, and whether the CV exists.
-  const media = resolveMedia();
+export default async function Home() {
+  // All personal content comes from the CMS (/keystatic → /content); images are
+  // resolved against /public so missing files render as framed placeholders.
+  const [profile, projects, experience, education, martialArts, travel, photos] = await Promise.all([
+    getProfile(),
+    getProjects(),
+    getExperience(),
+    getEducation(),
+    getMartialArts(),
+    getTravel(),
+    getPhotos(),
+  ]);
   const cv = resolveCv();
+
+  /** schema.org Person — connects the site to the LinkedIn profile for search engines. */
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    url: SITE_URL,
+    description: profile.bio,
+    jobTitle: profile.roles[0],
+    alumniOf: education.map((item) => ({ "@type": "CollegeOrUniversity", name: item.school })),
+    knowsAbout: profile.skills.map((skill) => skill.name),
+    homeLocation: {
+      "@type": "Place",
+      name: "Eindhoven, Netherlands",
+      geo: { "@type": "GeoCoordinates", latitude: BASE_LOCATION.lat, longitude: BASE_LOCATION.lon },
+    },
+    sameAs: [profile.linkedin, profile.github, profile.instagram].filter(Boolean),
+  };
 
   return (
     <>
@@ -38,14 +57,25 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <main id="main" className="relative z-10">
-        <Hero />
-        <EngineeringHorizontal media={media} />
-        <CareerTimeline />
-        <CombatArena media={media} />
+        <Hero name={profile.name} roles={profile.roles} bio={profile.bio} linkedin={profile.linkedin} />
+        <EngineeringHorizontal
+          projects={projects}
+          education={education}
+          skills={profile.skills}
+          portrait={profile.portrait}
+          name={profile.name}
+        />
+        <CareerTimeline experience={experience} linkedin={profile.linkedin} />
+        <CombatArena highlights={martialArts} />
         <MusicEqualizer />
-        <TravelGallery media={media} />
+        <TravelGallery travel={travel} photos={photos} />
       </main>
-      <ContactTerminal cv={cv} />
+      <ContactTerminal
+        cv={cv}
+        name={profile.name}
+        status={profile.status}
+        links={{ linkedin: profile.linkedin, github: profile.github, instagram: profile.instagram, email: profile.email || null }}
+      />
     </>
   );
 }

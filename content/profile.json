@@ -1,0 +1,50 @@
+{
+  "name": "Gabriele Regina",
+  "roles": [
+    "Mechanical & Mechatronics Engineer",
+    "European Kickboxing Champion",
+    "Builder"
+  ],
+  "bio": "22-year-old BSc Mechanical Engineering student at Fontys University of Applied Sciences (Eindhoven), bridging hands-on mechatronic prototyping, CAD/FEM simulation, and elite combat sports discipline.",
+  "location": "Eindhoven, NL",
+  "origin": "Puglia → Piedmont, IT",
+  "status": "Open to Mechanical / Mechatronics Internships & R&D",
+  "portrait": null,
+  "linkedin": "https://www.linkedin.com/in/gabriele-regina",
+  "email": "",
+  "github": null,
+  "instagram": null,
+  "skills": [
+    {
+      "name": "SolidWorks",
+      "domain": "CAD",
+      "level": "certified"
+    },
+    {
+      "name": "Siemens NX",
+      "domain": "CAD / CAE",
+      "level": "certified"
+    },
+    {
+      "name": "FreeCAD (FEM)",
+      "domain": "FEM",
+      "level": "experienced"
+    },
+    {
+      "name": "MATLAB / Simulink",
+      "domain": "Modeling",
+      "level": "experienced"
+    },
+    {
+      "name": "Arduino / C++",
+      "domain": "Embedded",
+      "level": "experienced"
+    },
+    {
+      "name": "Python",
+      "domain": "Scripting",
+      "level": "experienced"
+    }
+  ],
+  "music": "10 years of trumpet — Classical & brass roots starting at age 7."
+}

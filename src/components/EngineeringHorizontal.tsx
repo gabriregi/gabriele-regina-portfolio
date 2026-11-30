@@ -5,11 +5,13 @@ import { ArrowDown, ArrowRight, BadgeCheck, GraduationCap, Minus, Plus, X } from
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-import { LAB, PROJECTS, sectionById, type Project, type ResolvedMedia } from "@/data/portfolio";
+import { LAB, sectionById, type BlueprintKind } from "@/data/portfolio";
+import type { Education, Profile, Project } from "@/lib/content.server";
 import { EASE, gsap, MQ, useGSAP } from "@/lib/gsap";
 import { cn, pad } from "@/lib/math";
 
 import { BentoCard, GlowGroup } from "./ui/Bento";
+import { ImageSlot } from "./ImageSlot";
 import { SectionHeading } from "./ui/SectionHeading";
 import { GearPairGlyph, ProjectBlueprint } from "./visuals/ProjectBlueprints";
 
@@ -17,13 +19,17 @@ const EXPO = [0.16, 1, 0.3, 1] as const;
 
 interface ProjectCardProps {
   project: Project;
-  photo: ResolvedMedia | undefined;
+  /** Display code, e.g. "PRJ-01". */
+  code: string;
+  total: number;
   open: boolean;
   onToggle: () => void;
 }
 
-function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
-  const drawerId = `spec-${project.id}`;
+function ProjectCard({ project, code, total, open, onToggle }: ProjectCardProps) {
+  const drawerId = `spec-${project.slug}`;
+  const photo = project.cover.image;
+  const blueprint: BlueprintKind | null = project.blueprint === "none" ? null : project.blueprint;
 
   return (
     <BentoCard
@@ -32,27 +38,31 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
       innerClassName="relative flex h-full flex-col overflow-hidden"
     >
       <header className="telemetry flex items-center justify-between gap-4 px-5 pt-4 text-ash">
-        <span className="text-amber">{project.code}</span>
+        <span className="text-amber">{code}</span>
         <span className="truncate text-right">{project.context}</span>
       </header>
 
-      <div className="relative mx-5 mt-3 aspect-[16/10] shrink-0 overflow-hidden rounded-lg border border-white/10 bg-ink">
+      <div className="relative mx-5 mt-3 aspect-[16/10] shrink-0 overflow-hidden rounded-lg border border-titanium/10 bg-ink">
         <div className="lab-visual absolute -inset-[4%]">
-          {photo?.photo ? (
-            <Image
-              src={photo.photo}
-              alt={project.title}
-              fill
-              sizes="(min-width: 1024px) 34vw, 84vw"
-              className="object-cover"
-            />
+          {photo ? (
+            <Image src={photo.src} alt={project.title} fill sizes="(min-width: 1024px) 34vw, 84vw" className="object-cover" />
+          ) : blueprint ? (
+            <ProjectBlueprint kind={blueprint} code={code} title={project.title} />
           ) : (
-            <ProjectBlueprint kind={project.blueprint} code={project.code} title={project.title} />
+            <ImageSlot image={null} hint={project.cover.hint} alt={project.title} sizes="34vw" className="!absolute inset-0 rounded-none border-0" />
           )}
         </div>
         <span className="telemetry absolute left-2.5 top-2.5 bg-obsidian/80 px-2 py-1 text-[0.6rem] text-fog backdrop-blur">
-          {photo?.photo ? "PHOTO" : "FIG."} {project.code.replace("PRJ-", "")}
+          {photo ? "PHOTO" : "FIG."} {code.replace("PRJ-", "")}
         </span>
+        {!photo && blueprint ? (
+          <span
+            className="telemetry absolute bottom-2.5 right-2.5 max-w-[80%] truncate bg-obsidian/80 px-2 py-1 text-[0.55rem] normal-case tracking-normal text-ash backdrop-blur"
+            title={`Add a photo at public/${project.cover.hint}`}
+          >
+            + {project.cover.hint}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-4">
@@ -69,7 +79,7 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
 
         <ul className="mt-auto flex flex-wrap gap-1.5 pt-4" aria-label="Tags">
           {project.tags.map((tag) => (
-            <li key={tag} className="telemetry rounded-full border border-white/10 px-2.5 py-1 text-[0.6rem] text-fog">
+            <li key={tag} className="telemetry rounded-full border border-titanium/10 px-2.5 py-1 text-[0.6rem] text-fog">
               {tag}
             </li>
           ))}
@@ -81,7 +91,7 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
           aria-expanded={open}
           aria-controls={drawerId}
           data-cursor="OPEN SPEC"
-          className="telemetry group mt-4 flex h-11 items-center justify-between rounded-md border border-white/12 bg-white/[0.03] px-4 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber"
+          className="telemetry group mt-4 flex h-11 items-center justify-between rounded-md border border-titanium/12 bg-titanium/[0.03] px-4 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber"
         >
           TECHNICAL SPEC SHEET
           <Plus size={15} aria-hidden="true" className="transition-transform duration-500 ease-expo group-hover:rotate-90" />
@@ -101,16 +111,16 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
             exit={{ y: "102%" }}
             transition={{ duration: 0.7, ease: EXPO }}
           >
-            <header className="telemetry flex items-center justify-between border-b border-white/10 bg-obsidian/60 px-5 py-3.5">
+            <header className="telemetry flex items-center justify-between border-b border-titanium/10 bg-obsidian/60 px-5 py-3.5">
               <span className="text-titanium">
-                <span className="text-amber">SPEC {"//"}</span> {project.code}
+                <span className="text-amber">SPEC {"//"}</span> {code}
               </span>
               <button
                 type="button"
                 onClick={onToggle}
                 aria-label="Close technical spec"
                 data-cursor="CLOSE"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 text-titanium transition-colors hover:border-amber hover:text-amber"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-titanium/15 text-titanium transition-colors hover:border-amber hover:text-amber"
               >
                 <X size={14} aria-hidden="true" />
               </button>
@@ -121,10 +131,10 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
                 {project.title}
               </p>
               <dl className="mt-4">
-                {project.specs.map(([label, value], index) => (
+                {project.details.map(({ label, value }, index) => (
                   <motion.div
                     key={label}
-                    className="grid grid-cols-[7.5rem_1fr] gap-3 border-b border-white/[0.07] py-2.5"
+                    className="grid grid-cols-[7.5rem_1fr] gap-3 border-b border-titanium/[0.07] py-2.5"
                     initial={{ opacity: 0, x: 18 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.55, ease: EXPO, delay: 0.22 + index * 0.055 }}
@@ -136,9 +146,9 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
               </dl>
             </div>
 
-            <footer className="telemetry flex items-center justify-between border-t border-white/10 bg-obsidian/60 px-5 py-3 text-ash">
+            <footer className="telemetry flex items-center justify-between border-t border-titanium/10 bg-obsidian/60 px-5 py-3 text-ash">
               <span>
-                SHEET {project.code.replace("PRJ-", "")} / {pad(PROJECTS.length)}
+                SHEET {code.replace("PRJ-", "")} / {pad(total)}
               </span>
               <button
                 type="button"
@@ -164,7 +174,15 @@ function ProjectCard({ project, photo, open, onToggle }: ProjectCardProps) {
  * Touch / small screens / reduced motion: the same markup becomes a native
  * scroll-snap carousel — no pinning.
  */
-export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[] }) {
+interface EngineeringHorizontalProps {
+  projects: Project[];
+  education: Education[];
+  skills: Profile["skills"];
+  portrait: Profile["portrait"];
+  name: string;
+}
+
+export default function EngineeringHorizontal({ projects, education, skills, portrait, name }: EngineeringHorizontalProps) {
   const root = useRef<HTMLElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const next = sectionById("career");
@@ -313,7 +331,7 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
                 titleClassName="lg:text-[min(5.2vw,11.5svh)]"
               />
               <p className="telemetry mt-8 hidden items-center gap-3 text-ash lg:flex">
-                <span className="relative block h-px w-12 overflow-hidden bg-white/15">
+                <span className="relative block h-px w-12 overflow-hidden bg-titanium/15">
                   <span className="absolute inset-0 animate-[scan-x_1.8s_ease-in-out_infinite] bg-amber" />
                 </span>
                 KEEP SCROLLING — 05 BUILDS AHEAD
@@ -324,14 +342,24 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
           </div>
 
           {/* ── Panel 1: academic & technical profile ─────────────────── */}
-          <div className="mt-10 shrink-0 px-5 md:px-10 lg:mt-0 lg:w-[min(46vw,640px)] lg:px-0">
+          <div className="mt-10 shrink-0 px-5 md:px-10 lg:mt-0 lg:w-[min(58vw,820px)] lg:px-0">
             <p className="telemetry mb-4 text-ash">
               <span className="text-amber">A //</span> ACADEMIC &amp; TECHNICAL PROFILE
             </p>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,190px)_1fr] sm:items-start">
+            <ImageSlot
+              image={portrait.image}
+              hint={portrait.hint}
+              alt={`Portrait of ${name}`}
+              aspect="4 / 5"
+              sizes="(min-width: 640px) 190px, 60vw"
+              tag="PORTRAIT"
+              className="lab-plate max-w-[240px] sm:max-w-none"
+            />
             <GlowGroup className="lab-plates grid gap-3 sm:grid-cols-2">
-              {LAB.education.map((edu) => (
-                <BentoCard key={edu.id} className="lab-plate sm:col-span-2" innerClassName="flex items-start gap-4 p-5">
-                  <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.03] text-amber">
+              {education.map((edu) => (
+                <BentoCard key={edu.slug} className="lab-plate sm:col-span-2" innerClassName="flex items-start gap-4 p-5">
+                  <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-titanium/10 bg-titanium/[0.03] text-amber">
                     <GraduationCap size={18} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -339,20 +367,20 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
                       <h3 className="font-display text-xl font-bold uppercase leading-none tracking-[-0.02em] text-titanium">
                         {edu.degree}
                       </h3>
-                      <span className={cn("telemetry", edu.status === "IN PROGRESS" ? "text-amber" : "text-ash")}>
+                      <span className={cn("telemetry", /progress/i.test(edu.status) ? "text-amber" : "text-ash")}>
                         {edu.status}
                       </span>
                     </div>
                     <p className="mt-2 text-sm text-fog">
-                      {edu.school} — {edu.place}
+                      {edu.school} — {edu.location}
                     </p>
                     <p className="telemetry mt-2 text-ash">{edu.note}</p>
                   </div>
                 </BentoCard>
               ))}
 
-              {LAB.toolchain.map((tool) => {
-                const certified = tool.level === "CERTIFIED";
+              {skills.map((tool) => {
+                const certified = tool.level === "certified";
                 return (
                   <BentoCard key={tool.name} className="lab-plate" innerClassName="flex items-center justify-between gap-3 px-4 py-3.5">
                     <div className="min-w-0">
@@ -364,16 +392,17 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
                     <span
                       className={cn(
                         "telemetry inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6rem]",
-                        certified ? "bg-amber text-obsidian" : "border border-white/12 text-fog",
+                        certified ? "bg-amber text-obsidian" : "border border-titanium/12 text-fog",
                       )}
                     >
                       {certified ? <BadgeCheck size={12} aria-hidden="true" /> : null}
-                      {tool.level}
+                      {tool.level.toUpperCase()}
                     </span>
                   </BentoCard>
                 );
               })}
             </GlowGroup>
+            </div>
           </div>
 
           {/* ── Project cards ─────────────────────────────────────────── */}
@@ -381,13 +410,14 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
             className="lab-scroller mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-6 md:px-10 lg:contents"
             reach={200}
           >
-            {PROJECTS.map((project) => (
+            {projects.map((project, index) => (
               <ProjectCard
-                key={project.id}
+                key={project.slug}
                 project={project}
-                photo={media.find((item) => item.id === project.mediaId)}
-                open={openId === project.id}
-                onToggle={() => setOpenId((current) => (current === project.id ? null : project.id))}
+                code={`PRJ-${pad(index + 1)}`}
+                total={projects.length}
+                open={openId === project.slug}
+                onToggle={() => setOpenId((current) => (current === project.slug ? null : project.slug))}
               />
             ))}
           </GlowGroup>
@@ -412,12 +442,12 @@ export default function EngineeringHorizontal({ media }: { media: ResolvedMedia[
           <span>
             <span className="text-amber">SEC {"//"} 02</span> · TRAVEL
           </span>
-          <span className="relative h-px flex-1 bg-white/10">
+          <span className="relative h-px flex-1 bg-titanium/10">
             <span className="lab-progress absolute inset-0 origin-left bg-amber" style={{ transform: "scaleX(0)" }} />
             <span className="ruler-x absolute inset-x-0 -top-2 h-2 opacity-50" />
           </span>
           <span>
-            PRJ <span className="lab-count text-titanium">00</span> / {pad(PROJECTS.length)}
+            PRJ <span className="lab-count text-titanium">00</span> / {pad(projects.length)}
           </span>
         </div>
       </div>

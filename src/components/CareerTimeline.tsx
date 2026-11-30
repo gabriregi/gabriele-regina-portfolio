@@ -3,7 +3,8 @@
 import { ArrowUpRight, MapPin, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { CAREER, CAREER_SECTION, CREDENTIAL_STRIP, SOCIAL_LINKS } from "@/data/portfolio";
+import { CAREER_SECTION, CREDENTIAL_STRIP } from "@/data/portfolio";
+import type { Experience } from "@/lib/content.server";
 import { gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { clamp01, cn, pad, r2 } from "@/lib/math";
 
@@ -123,7 +124,15 @@ function TraceSvg({ geometry, tone }: { geometry: TraceGeometry; tone: "dim" | "
  * trace is revealed with `clip-path: inset()` and a glowing head rides the
  * line (transform). Each milestone "powers up" when the head reaches its node.
  */
-export default function CareerTimeline() {
+interface CareerTimelineProps {
+  /** From the CMS (/keystatic → Experience), newest first. */
+  experience: Experience[];
+  linkedin: string | null;
+}
+
+const periodOf = (entry: Experience): string => `${entry.start} – ${entry.end || "Present"}`.toUpperCase();
+
+export default function CareerTimeline({ experience, linkedin }: CareerTimelineProps) {
   const root = useRef<HTMLElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const geometryRef = useRef<TraceGeometry | null>(null);
@@ -200,7 +209,7 @@ export default function CareerTimeline() {
   );
 
   return (
-    <section id="career" ref={root} className="relative px-5 py-28 md:px-10 lg:py-32" aria-labelledby="career-title">
+    <section id="career" ref={root} className="relative px-5 py-32 md:px-10 lg:py-44" aria-labelledby="career-title">
       <div className="mx-auto max-w-[1320px]">
         <SectionHeading
           id="career-title"
@@ -225,11 +234,11 @@ export default function CareerTimeline() {
           </div>
 
           <GlowGroup as="ol" className="relative" reach={220}>
-            {CAREER.map((entry, index) => {
+            {experience.map((entry, index) => {
               const left = index % 2 === 0;
               return (
                 <li
-                  key={entry.id}
+                  key={entry.slug}
                   data-milestone
                   data-lit="false"
                   className={cn(
@@ -249,9 +258,9 @@ export default function CareerTimeline() {
                     innerClassName="p-5 md:p-7"
                   >
                     <header className="telemetry flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-                      <span className="text-amber">{entry.period}</span>
+                      <span className="text-amber">{periodOf(entry)}</span>
                       <span className="flex items-center gap-2 text-ash">
-                        {entry.current ? (
+                        {!entry.end ? (
                           <>
                             <span className="live-dot" aria-hidden="true" />
                             <span className="text-titanium">CURRENT</span>
@@ -282,7 +291,7 @@ export default function CareerTimeline() {
                     aria-hidden="true"
                   >
                     <span className="telemetry text-ash">
-                      NODE {pad(index + 1)} / {pad(CAREER.length)}
+                      NODE {pad(index + 1)} / {pad(experience.length)}
                     </span>
                     <span
                       className={cn(
@@ -291,7 +300,7 @@ export default function CareerTimeline() {
                         "group-data-[lit=true]:[-webkit-text-stroke-color:rgba(245,158,11,0.55)]",
                       )}
                     >
-                      {startYear(entry.period)}
+                      {startYear(entry.start)}
                     </span>
                   </div>
                 </li>
@@ -325,16 +334,12 @@ export default function CareerTimeline() {
                 </span>
               </p>
             </div>
-            <MagneticButton
-              variant="primary"
-              href={SOCIAL_LINKS.linkedin}
-              external
-              cursorLabel="OPEN LINKEDIN"
-              className="shrink-0 self-start lg:self-auto"
-            >
-              {CREDENTIAL_STRIP.cta}
-              <ArrowUpRight size={15} strokeWidth={2.3} aria-hidden="true" />
-            </MagneticButton>
+            {linkedin ? (
+              <MagneticButton variant="primary" href={linkedin} external cursorLabel="OPEN LINKEDIN" className="shrink-0 self-start lg:self-auto">
+                {CREDENTIAL_STRIP.cta}
+                <ArrowUpRight size={15} strokeWidth={2.3} aria-hidden="true" />
+              </MagneticButton>
+            ) : null}
           </BentoCard>
         </GlowGroup>
       </div>

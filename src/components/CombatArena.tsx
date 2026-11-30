@@ -3,14 +3,15 @@
 import { MapPin, Trophy, Zap } from "lucide-react";
 import { useRef } from "react";
 
-import { ARENA, FEATURED_MEDIA, type ResolvedMedia } from "@/data/portfolio";
+import { ARENA } from "@/data/portfolio";
+import type { Highlight } from "@/lib/content.server";
 import { EASE, gsap, MQ, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn, pad } from "@/lib/math";
 import { getScrollVelocity } from "@/lib/scroll";
 
 import { BentoCard, GlowGroup } from "./ui/Bento";
 import { SectionHeading } from "./ui/SectionHeading";
-import { MediaFrame } from "./visuals/MediaFrame";
+import { ImageSlot } from "./ImageSlot";
 
 /* ── Tally marks: the classic strike counter (4 strokes + a slash = 5) ───── */
 function TallyMarks({ count }: { count: number }) {
@@ -187,11 +188,9 @@ function StrikePad() {
  * kinetic strike counters with tally marks, an interactive strike pad and a
  * velocity-reactive marquee.
  */
-export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
+/** `highlights` come from the CMS (/keystatic → Kickboxing & Muay Thai), with photos. */
+export default function CombatArena({ highlights }: { highlights: Highlight[] }) {
   const root = useRef<HTMLElement>(null);
-  const tiles = FEATURED_MEDIA.arena
-    .map((id) => media.find((item) => item.id === id))
-    .filter((item): item is ResolvedMedia => Boolean(item));
 
   useGSAP(
     () => {
@@ -318,7 +317,7 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
     <section
       id="arena"
       ref={root}
-      className="relative overflow-hidden py-28 lg:py-36"
+      className="relative overflow-hidden py-32 lg:py-48"
       aria-labelledby="arena-title"
     >
       {/* backdrop: carbon weave with diagonal cuts + amber slashes */}
@@ -326,10 +325,10 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
         className="carbon-weave pointer-events-none absolute inset-0 [clip-path:polygon(0_5vw,100%_0,100%_calc(100%-5vw),0_100%)]"
         aria-hidden="true"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_70%_20%,rgba(245,158,11,0.11),transparent_60%),linear-gradient(180deg,rgba(9,9,11,0.55),rgba(9,9,11,0.82))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_70%_20%,rgb(var(--c-amber)/0.11),transparent_60%),linear-gradient(180deg,rgb(var(--c-obsidian)/0.55),rgb(var(--c-obsidian)/0.82))]" />
         <div className="absolute -left-[10%] top-[30%] h-28 w-[125%] -rotate-[7deg] bg-amber/[0.05]" />
         <div className="absolute -left-[10%] top-[36%] h-px w-[125%] -rotate-[7deg] bg-amber/40" />
-        <div className="absolute -left-[10%] top-[71%] h-12 w-[125%] -rotate-[7deg] bg-white/[0.02]" />
+        <div className="absolute -left-[10%] top-[71%] h-12 w-[125%] -rotate-[7deg] bg-titanium/[0.02]" />
         <div className="arena-flash absolute inset-0 bg-amber opacity-0" />
       </div>
       <span
@@ -404,7 +403,7 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
                         <span
                           key={i}
                           data-tally={i + 1}
-                          className="tally-chip inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/12 text-steel"
+                          className="tally-chip inline-flex h-9 w-9 items-center justify-center rounded-md border border-titanium/12 text-steel"
                         >
                           <Trophy size={16} aria-hidden="true" />
                         </span>
@@ -418,7 +417,7 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
                           key={i}
                           data-tally={i + 1}
                           className={cn(
-                            "tally-rank telemetry inline-flex w-8 items-end justify-center rounded-sm border border-white/12 pb-1 text-steel",
+                            "tally-rank telemetry inline-flex w-8 items-end justify-center rounded-sm border border-titanium/12 pb-1 text-steel",
                             i === stat.value - 1 && "is-final",
                           )}
                           style={{ height: `${36 - i * 4}px` }}
@@ -444,10 +443,10 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
             </p>
             <div>
               <div className="relative h-11" aria-hidden="true">
-                <span className="absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 border-y border-white/15 bg-[#050506] shadow-[inset_0_6px_0_rgba(255,255,255,0.04),inset_0_-6px_0_rgba(0,0,0,0.6)]" />
-                <span className="absolute inset-x-0 top-1/2 h-px -translate-y-[11px] border-t border-dashed border-white/15" />
-                <span className="absolute inset-x-0 top-1/2 h-px translate-y-[10px] border-t border-dashed border-white/15" />
-                <span className="absolute left-[18%] top-1/2 h-12 w-12 -translate-y-1/2 rotate-45 border border-white/20 bg-[#08080a]" />
+                <span className="absolute inset-x-0 top-1/2 h-9 -translate-y-1/2 border-y border-titanium/15 bg-[#050506] shadow-[inset_0_6px_0_rgba(255,255,255,0.04),inset_0_-6px_0_rgba(0,0,0,0.6)]" />
+                <span className="absolute inset-x-0 top-1/2 h-px -translate-y-[11px] border-t border-dashed border-titanium/15" />
+                <span className="absolute inset-x-0 top-1/2 h-px translate-y-[10px] border-t border-dashed border-titanium/15" />
+                <span className="absolute left-[18%] top-1/2 h-12 w-12 -translate-y-1/2 rotate-45 border border-titanium/20 bg-[#08080a]" />
                 <span className="absolute right-6 top-1/2 h-9 w-3 -translate-y-1/2 bg-amber" />
               </div>
               <p className="mt-6 font-display text-[clamp(2.2rem,4.4vw,3.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-titanium">
@@ -485,7 +484,7 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
                 {Array.from({ length: 7 }, (_, i) => (
                   <span
                     key={i}
-                    className={cn("h-9 flex-1 rounded-sm", i < ARENA.training.days ? "bg-amber" : "border border-white/12")}
+                    className={cn("h-9 flex-1 rounded-sm", i < ARENA.training.days ? "bg-amber" : "border border-titanium/12")}
                   />
                 ))}
               </div>
@@ -499,25 +498,27 @@ export default function CombatArena({ media }: { media: ResolvedMedia[] }) {
 
         {/* ── Strike pad + frames ────────────────────────────────────── */}
         <GlowGroup className="mt-3 grid gap-3 lg:grid-cols-12">
-          <BentoCard className="arena-card lg:col-span-6" innerClassName="h-full">
+          <BentoCard className="arena-card lg:col-span-5" innerClassName="h-full">
             <StrikePad />
           </BentoCard>
-          {tiles.map((item, index) => (
-            <BentoCard key={item.id} className={cn("arena-card", index === 0 ? "lg:col-span-2" : "lg:col-span-2")} innerClassName="h-full">
-              <figure className="group relative h-full min-h-[240px] overflow-hidden rounded-[13px] lg:min-h-[340px]">
-                <div className="absolute inset-0 transition-transform duration-[1200ms] ease-expo group-hover:scale-[1.06]">
-                  <MediaFrame item={item} sizes="(min-width: 1024px) 18vw, 92vw" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
+            {highlights.map((item, index) => (
+              <BentoCard key={item.slug} className="arena-card" innerClassName="flex h-full flex-col p-2.5">
+                <ImageSlot
+                  image={item.image.image}
+                  hint={item.image.hint}
+                  alt={item.title}
+                  aspect="4 / 5"
+                  sizes="(min-width: 1024px) 15vw, (min-width: 640px) 30vw, 45vw"
+                  tag={`IMG ${pad(index + 1)}`}
+                />
+                <div className="px-1.5 pb-1.5 pt-3">
+                  <p className="font-display text-sm font-bold uppercase leading-tight tracking-[-0.01em] text-titanium">{item.title}</p>
+                  {item.subtitle ? <p className="telemetry mt-1 text-amber">{item.subtitle}</p> : null}
                 </div>
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0)_40%,rgba(9,9,11,0.92))]" />
-                <figcaption className="absolute inset-x-4 bottom-4">
-                  <span className="telemetry block text-amber">{item.meta}</span>
-                  <span className="mt-1 block font-display text-base font-bold uppercase leading-tight tracking-[-0.01em] text-titanium">
-                    {item.title}
-                  </span>
-                </figcaption>
-              </figure>
-            </BentoCard>
-          ))}
+              </BentoCard>
+            ))}
+          </div>
         </GlowGroup>
       </div>
 

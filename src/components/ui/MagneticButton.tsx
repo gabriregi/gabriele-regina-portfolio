@@ -9,10 +9,10 @@ type Variant = "primary" | "glass" | "outline" | "dark" | "ghost";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary:
-    "bg-amber text-obsidian font-semibold shadow-[0_0_0_1px_rgba(245,158,11,0.6),0_18px_50px_-18px_rgba(245,158,11,0.75)]",
+    "bg-amber text-obsidian font-semibold shadow-[0_0_0_1px_rgb(var(--c-amber)/0.6),0_18px_50px_-18px_rgb(var(--c-amber)/0.75)]",
   glass:
-    "border border-white/15 bg-white/[0.045] text-titanium backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
-  outline: "border border-white/15 text-titanium",
+    "border border-titanium/15 bg-titanium/[0.045] text-titanium backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
+  outline: "border border-titanium/15 text-titanium",
   dark: "bg-obsidian text-titanium border border-obsidian",
   ghost: "text-fog hover:text-titanium",
 };

@@ -2,6 +2,7 @@
 
 import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
@@ -39,7 +40,7 @@ interface CameraState {
  * frame from pointer velocity, scroll depth and the intro timeline.
  * React never re-renders during animation — all state lives in refs.
  */
-function Rig({ reducedMotion }: { reducedMotion: boolean }) {
+function Rig({ reducedMotion, light }: { reducedMotion: boolean; light: boolean }) {
   const holder = useRef<THREE.Group>(null);
   const assembly = useRef<MechAssembly | null>(null);
   const pointer = useRef<PointerState>({ x: 0.3, y: -0.1, lastX: 0.3, lastY: -0.1, speed: 0, vy: 0, active: false });
@@ -65,6 +66,10 @@ function Rig({ reducedMotion }: { reducedMotion: boolean }) {
       assembly.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    assembly.current?.setTheme(light);
+  }, [light]);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
@@ -208,6 +213,7 @@ interface HeroCanvas3DProps {
 
 export default function HeroCanvas3D({ active, reducedMotion, onContextLost }: HeroCanvas3DProps) {
   const [maxDpr, setMaxDpr] = useState(1.75);
+  const { resolvedTheme } = useTheme();
 
   return (
     <Canvas
@@ -230,7 +236,7 @@ export default function HeroCanvas3D({ active, reducedMotion, onContextLost }: H
         onIncline={() => setMaxDpr((value) => Math.min(1.75, value + 0.25))}
       />
       <Studio />
-      <Rig reducedMotion={reducedMotion} />
+      <Rig reducedMotion={reducedMotion} light={resolvedTheme === "light"} />
     </Canvas>
   );
 }
