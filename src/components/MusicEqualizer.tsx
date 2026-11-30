@@ -226,7 +226,6 @@ function TrumpetValves({ engineRef, getEngine }: { engineRef: EngineRef; getEngi
             type="button"
             aria-pressed={down}
             aria-label={`Valve ${index + 1}`}
-            data-cursor={`VALVE ${index + 1}`}
             className="group relative flex h-36 w-14 touch-none select-none flex-col items-center justify-end rounded-md border border-titanium/12 bg-titanium/[0.02] pb-2"
             {...hold(
               () => setValve(index, true),
@@ -252,7 +251,6 @@ function TrumpetValves({ engineRef, getEngine }: { engineRef: EngineRef; getEngi
           type="button"
           aria-pressed={air}
           aria-label="Blow — open note"
-          data-cursor="BLOW"
           className={cn(
             "telemetry flex h-14 touch-none select-none items-center whitespace-nowrap rounded-md border px-4 transition-colors duration-150",
             air ? "border-amber bg-amber text-obsidian" : "border-titanium/12 text-fog hover:border-amber/60 hover:text-amber",
@@ -322,7 +320,6 @@ function TrackCard({
           type="button"
           onClick={onCue}
           aria-pressed={live}
-          data-cursor={live ? "PAUSE" : "CUE"}
           className={cn(
             "telemetry inline-flex h-10 items-center gap-2 rounded-full px-4 transition-colors duration-300",
             live ? "bg-amber text-obsidian" : "border border-titanium/15 text-titanium hover:border-amber/70 hover:text-amber",
@@ -441,7 +438,7 @@ export default function MusicEqualizer() {
   );
 
   return (
-    <section id="sonic" ref={root} className="relative px-5 py-32 md:px-10 lg:py-44" aria-labelledby="sonic-title">
+    <section id="sonic" ref={root} className="relative px-5 py-20 md:px-10 lg:py-28" aria-labelledby="sonic-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading
           id="sonic-title"
@@ -472,7 +469,6 @@ export default function MusicEqualizer() {
                 onClick={toggle}
                 aria-label={playing ? "Pause the turntable" : "Play the turntable"}
                 aria-pressed={playing}
-                data-cursor={playing ? "PAUSE" : "PLAY"}
                 className="absolute inset-[3.5%] rounded-full"
               >
                 <span className="vinyl-disc vinyl-grooves absolute inset-0 block rounded-full will-change-transform">
@@ -517,7 +513,6 @@ export default function MusicEqualizer() {
                 onClick={toggle}
                 aria-label={playing ? "Pause" : "Play"}
                 data-magnetic
-                data-cursor={playing ? "PAUSE" : "PLAY"}
                 className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-amber text-obsidian shadow-[0_14px_40px_-14px_rgb(var(--c-amber)/0.8)]"
               >
                 {playing ? <Pause size={20} aria-hidden="true" /> : <Play size={20} className="translate-x-px" aria-hidden="true" />}
@@ -556,9 +551,6 @@ export default function MusicEqualizer() {
             <div className="telemetry flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-ash">
               <span>
                 <span className="text-amber">SPECTRUM</span> {"//"} {playing ? "LIVE FFT" : "STANDBY"}
-              </span>
-              <span>
-                FFT 2048 · {BANDS} BANDS · PULSE <span className="text-titanium">{pad(active.pulseBpm, 3)}</span> BPM
               </span>
             </div>
             <div className="mt-6 min-h-0 flex-1">

@@ -11,12 +11,7 @@ import { cn } from "@/lib/math";
 import { scrollToTarget } from "@/lib/scroll";
 import { appStore, heroRuntime, useAppStore, useMediaQuery } from "@/lib/store";
 import { useWebGLSupport } from "@/lib/webgl";
-import {
-  BILL_OF_MATERIALS,
-  DAMPING_RATIO,
-  GEAR_RATIO,
-  NATURAL_FREQUENCY_HZ,
-} from "@/three/mech/spec";
+import { BILL_OF_MATERIALS } from "@/three/mech/spec";
 
 import { HeroFallback } from "./hero/HeroFallback";
 import { MagneticButton } from "./ui/MagneticButton";
@@ -24,12 +19,6 @@ import { SplitChars } from "./ui/SplitChars";
 import { TitleBlock } from "./ui/TitleBlock";
 
 const HeroCanvas3D = dynamic(() => import("./hero/HeroCanvas3D"), { ssr: false });
-
-const signed = (value: number, integers: number, decimals: number): string => {
-  const sign = value < 0 ? "−" : "+";
-  const [whole, fraction] = Math.abs(value).toFixed(decimals).split(".");
-  return `${sign}${whole.padStart(integers, "0")}${fraction ? `.${fraction}` : ""}`;
-};
 
 interface HeroProps {
   /** From the CMS profile (/keystatic → Profile & Bio). */
@@ -78,30 +67,6 @@ export default function Hero({ name, roles, bio, linkedin }: HeroProps) {
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
-
-  // Live simulation read-outs (≈ 14 Hz DOM writes, no React renders).
-  useEffect(() => {
-    const el = root.current;
-    if (!el || !inView) return;
-    const fields = {
-      x: el.querySelector<HTMLElement>("[data-tm='x']"),
-      v: el.querySelector<HTMLElement>("[data-tm='v']"),
-      sun: el.querySelector<HTMLElement>("[data-tm='sun']"),
-      carrier: el.querySelector<HTMLElement>("[data-tm='carrier']"),
-    };
-    let elapsed = 0;
-    const tick = (_time: number, deltaMs: number) => {
-      elapsed += deltaMs;
-      if (elapsed < 70) return;
-      elapsed = 0;
-      if (fields.x) fields.x.textContent = signed(heroRuntime.displacementMm, 2, 1);
-      if (fields.v) fields.v.textContent = signed(heroRuntime.velocityMmS, 3, 0);
-      if (fields.sun) fields.sun.textContent = heroRuntime.sunRpm.toFixed(1).padStart(5, "0");
-      if (fields.carrier) fields.carrier.textContent = heroRuntime.carrierRpm.toFixed(2).padStart(5, "0");
-    };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
-  }, [inView]);
 
   // Scroll choreography + pre-intro states.
   useGSAP(
@@ -186,7 +151,7 @@ export default function Hero({ name, roles, bio, linkedin }: HeroProps) {
   const explore = () => scrollToTarget(HERO.cta.primary.target, { duration: 2 });
 
   return (
-    <section id="hero" ref={root} className="relative lg:h-[190svh]" aria-label="Introduction">
+    <section id="hero" ref={root} className="relative lg:h-[165svh]" aria-label="Introduction">
       <div className="relative overflow-hidden lg:sticky lg:top-0 lg:h-svh lg:min-h-[640px]">
         {/* ── 3D stage ─────────────────────────────────────────────────── */}
         <div
@@ -216,12 +181,6 @@ export default function Hero({ name, roles, bio, linkedin }: HeroProps) {
               />
             </div>
           )}
-        </div>
-
-        {/* ── HUD frame ────────────────────────────────────────────────── */}
-        <div className="hero-hud pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
-          <span className="ruler-y absolute bottom-24 left-4 top-24 w-2 opacity-60" />
-          <span className="ruler-x absolute bottom-4 left-24 right-24 h-2 opacity-60" />
         </div>
 
         {/* ── Parts list (exploded end state) ──────────────────────────── */}
@@ -260,32 +219,6 @@ export default function Hero({ name, roles, bio, linkedin }: HeroProps) {
           <div className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <TitleBlock section="hero" className="hero-block" />
 
-            {/* Live telemetry strip — written at ~14 Hz straight from the simulation */}
-            <aside
-              className={cn("hero-hud title-block telemetry hidden text-fog", show3D && "lg:grid")}
-              aria-label="Live simulation telemetry"
-            >
-              <span className="flex items-center gap-2 text-titanium">
-                <span className="live-dot" aria-hidden="true" /> LIVE SIM
-              </span>
-              <span className="normal-case">
-                x(t) <span data-tm="x" className="inline-block w-[5ch] text-right text-amber">+00.0</span> mm
-              </span>
-              <span className="hidden normal-case xl:block">
-                ẋ(t) <span data-tm="v" className="inline-block w-[4ch] text-right text-titanium">+000</span> mm/s
-              </span>
-              <span className="normal-case">
-                ω<sub>sun</sub>{" "}
-                <span data-tm="sun" className="inline-block w-[5ch] text-right text-titanium">000.0</span> rpm
-              </span>
-              <span className="hidden normal-case 2xl:block">
-                ω<sub>out</sub>{" "}
-                <span data-tm="carrier" className="inline-block w-[5ch] text-right text-titanium">00.00</span> rpm
-              </span>
-              <span className="hidden normal-case text-ash 2xl:block">
-                i = {GEAR_RATIO.toFixed(1)} : 1 · ζ = {DAMPING_RATIO.toFixed(2)} · fₙ = {NATURAL_FREQUENCY_HZ.toFixed(2)} Hz
-              </span>
-            </aside>
           </div>
 
           <div className="mt-8 lg:mt-auto">

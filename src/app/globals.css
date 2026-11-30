@@ -119,12 +119,6 @@
     overflow: hidden;
   }
 
-  /* Custom telemetry cursor replaces the native one on fine pointers only. */
-  html.has-telemetry-cursor,
-  html.has-telemetry-cursor * {
-    cursor: none !important;
-  }
-
   .skip-link {
     position: fixed;
     left: 12px;
@@ -454,88 +448,6 @@
   }
   .sheen:hover::after {
     transform: translateX(120%);
-  }
-
-  /* ──────────────────────────────────────────────────────────────────────────
-   *  TELEMETRY CURSOR
-   * ────────────────────────────────────────────────────────────────────────── */
-  .tcursor {
-    display: none;
-  }
-  html.has-telemetry-cursor .tcursor {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 120;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-  html.has-telemetry-cursor .tcursor.is-visible {
-    opacity: 1;
-  }
-  .tcursor > * {
-    position: absolute;
-    left: 0;
-    top: 0;
-    will-change: transform;
-  }
-  .tc-dot {
-    width: 6px;
-    height: 6px;
-    margin: -3px 0 0 -3px;
-    border-radius: 50%;
-    background: var(--color-amber);
-    box-shadow: 0 0 12px rgb(var(--c-amber) / 0.9);
-  }
-  .tc-corner {
-    width: 9px;
-    height: 9px;
-    border: 0 solid rgb(var(--c-titanium) / 0.9);
-    transition: border-color 0.2s ease;
-  }
-  .tcursor.is-active .tc-corner {
-    border-color: var(--color-amber);
-  }
-  .tc-tl {
-    border-top-width: 1.5px;
-    border-left-width: 1.5px;
-  }
-  .tc-tr {
-    margin-left: -9px;
-    border-top-width: 1.5px;
-    border-right-width: 1.5px;
-  }
-  .tc-bl {
-    margin-top: -9px;
-    border-bottom-width: 1.5px;
-    border-left-width: 1.5px;
-  }
-  .tc-br {
-    margin: -9px 0 0 -9px;
-    border-bottom-width: 1.5px;
-    border-right-width: 1.5px;
-  }
-  .tc-readout {
-    font: 500 10px/1.35 var(--font-mono);
-    letter-spacing: 0.12em;
-    color: rgb(var(--c-titanium) / 0.75);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 1px 6px rgb(var(--c-obsidian) / 0.9);
-  }
-  .tc-readout .tc-label {
-    display: block;
-    color: var(--color-amber);
-    opacity: 0;
-    transform: translateY(-3px);
-    transition:
-      opacity 0.2s ease,
-      transform 0.2s ease;
-  }
-  .tcursor.has-label .tc-label {
-    opacity: 1;
-    transform: translateY(0);
   }
 
   /* ──────────────────────────────────────────────────────────────────────────

@@ -171,17 +171,6 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
           stagger: 0.1,
           scrollTrigger: { trigger: ".contact-grid", start: "top 82%", once: true },
         });
-
-        gsap.fromTo(
-          ".contact-wordmark",
-          { yPercent: 38, opacity: 0.2 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: { trigger: ".contact-wordmark", start: "top bottom", end: "bottom bottom", scrub: true },
-          },
-        );
       });
     },
     { scope: root },
@@ -190,7 +179,7 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
   const year = process.env.NEXT_PUBLIC_BUILD_YEAR ?? "2026";
 
   return (
-    <footer id="contact" ref={root} className="relative overflow-hidden px-5 pt-32 md:px-10 lg:pt-44" aria-labelledby="contact-title">
+    <footer id="contact" ref={root} className="relative overflow-hidden px-5 pt-20 md:px-10 lg:pt-28" aria-labelledby="contact-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading id="contact-title" section="contact" lines={CONTACT.headline} outlineLine={1} />
 
@@ -297,7 +286,6 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
                   </span>
                   FEATURED NETWORK
                 </span>
-                <span>NODE 01</span>
               </div>
 
               <p className="mt-8 font-display text-[clamp(1.6rem,2.75vw,2.5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.04em]">
@@ -327,7 +315,6 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
                 type="button"
                 onClick={copyProfile}
                 data-magnetic
-                data-cursor={copied ? "COPIED" : "COPY URL"}
                 className="telemetry inline-flex h-12 items-center gap-2.5 rounded-full border border-obsidian/25 px-5 font-semibold text-obsidian transition-colors duration-300 hover:bg-obsidian hover:text-titanium"
               >
                 {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
@@ -346,7 +333,6 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
             type="button"
             onClick={() => scrollToTarget(0, { duration: 2.2 })}
             data-magnetic
-            data-cursor="TOP"
             className="inline-flex items-center gap-2 self-start text-titanium transition-colors hover:text-amber md:self-auto"
           >
             BACK TO TOP <ArrowUp size={13} aria-hidden="true" />
@@ -354,12 +340,6 @@ export default function ContactTerminal({ cv, name, status, links }: ContactTerm
         </div>
       </div>
 
-      <p
-        className="contact-wordmark text-outline-dim pointer-events-none mt-10 select-none whitespace-nowrap text-center font-display text-[6.25vw] font-extrabold uppercase leading-[0.8] tracking-[-0.04em]"
-        aria-hidden="true"
-      >
-        {name}
-      </p>
     </footer>
   );
 }

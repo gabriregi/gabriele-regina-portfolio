@@ -22,7 +22,7 @@ interface CommonProps {
   variant?: Variant;
   className?: string;
   innerClassName?: string;
-  /** Label shown next to the telemetry cursor while hovering. */
+  /** @deprecated kept for call-site compatibility; the cursor overlay was removed. */
   cursorLabel?: string;
   /** Pull strength (fraction of the pointer offset). */
   strength?: number;
@@ -129,7 +129,7 @@ const BASE_CLASS =
   "mag-btn group h-12 rounded-full px-6 font-mono text-[11px] uppercase tracking-[0.16em] leading-none";
 
 export function MagneticButton(props: MagneticButtonProps) {
-  const { children, variant = "glass", className, innerClassName, cursorLabel, strength = 0.32 } = props;
+  const { children, variant = "glass", className, innerClassName, strength = 0.32 } = props;
   const ref = useMagnetic<HTMLElement>(strength);
 
   const content = (
@@ -145,7 +145,6 @@ export function MagneticButton(props: MagneticButtonProps) {
     className: cn(BASE_CLASS, VARIANT_CLASS[variant], className),
     "data-magnetic": true,
     "data-variant": variant,
-    "data-cursor": cursorLabel,
     "aria-label": props["aria-label"],
   };
 

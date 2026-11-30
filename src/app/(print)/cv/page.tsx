@@ -75,7 +75,7 @@ export default async function CvPage() {
                         {item.role} <span className="font-normal text-zinc-600">— {item.company}</span>
                       </h3>
                       <span className="shrink-0 font-mono text-[7.4pt] text-zinc-600">
-                        {item.start} – {item.end || "Present"}
+                        {item.end === item.start ? item.start : `${item.start} – ${item.end || "Present"}`}
                       </span>
                     </div>
                     <p className="font-mono text-[7.4pt] text-zinc-500">{item.location}</p>

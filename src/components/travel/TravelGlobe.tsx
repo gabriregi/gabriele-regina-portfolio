@@ -255,7 +255,6 @@ export default function TravelGlobe(props: TravelGlobeProps) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={onPointerLeave}
-      data-cursor={hoveredId ? "SELECT" : "DRAG"}
     >
       <Canvas
         flat

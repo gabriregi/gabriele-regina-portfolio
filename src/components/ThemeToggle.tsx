@@ -18,7 +18,6 @@ export function ThemeToggle() {
       aria-label="Switch between dark and light theme"
       title="Toggle theme"
       data-magnetic
-      data-cursor="THEME"
       className="telemetry inline-flex h-9 items-center gap-2 rounded-full border border-titanium/15 bg-titanium/[0.04] px-3 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber"
     >
       <Moon size={13} strokeWidth={2} aria-hidden="true" className="hidden dark:block" />

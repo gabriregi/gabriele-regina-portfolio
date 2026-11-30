@@ -115,7 +115,6 @@ export default function Nav({ linkedin }: { linkedin: string | null }) {
             href="#hero"
             onClick={(e) => go(e, "hero")}
             className="flex items-center gap-3 text-titanium"
-            data-cursor="TOP"
             aria-label="Gabriele Regina — back to top"
           >
             <Monogram size={34} />
@@ -153,7 +152,6 @@ export default function Nav({ linkedin }: { linkedin: string | null }) {
           <div className="flex items-center gap-2">
             <Link
               href="/photography"
-              data-cursor="ALBUM"
               aria-current={pathname === "/photography" ? "page" : undefined}
               className={cn(
                 "telemetry hidden px-2 transition-colors duration-300 xl:inline",
@@ -169,7 +167,6 @@ export default function Nav({ linkedin }: { linkedin: string | null }) {
               target="_blank"
               rel="noopener noreferrer"
               data-magnetic
-              data-cursor="LINKEDIN"
               className="telemetry hidden h-9 items-center gap-2 rounded-full border border-titanium/15 bg-titanium/[0.04] px-4 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber md:inline-flex"
             >
               LINKEDIN <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />

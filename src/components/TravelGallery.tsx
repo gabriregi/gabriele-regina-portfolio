@@ -141,7 +141,7 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
   };
 
   return (
-    <section id="archive" ref={root} className="relative px-5 py-32 md:px-10 lg:py-44" aria-labelledby="archive-title">
+    <section id="archive" ref={root} className="relative px-5 py-20 md:px-10 lg:py-28" aria-labelledby="archive-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading id="archive-title" section="archive" lines={ARCHIVE.headline} outlineLine={1} intro={ARCHIVE.intro} />
 
@@ -183,7 +183,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                     type="button"
                     onClick={() => setZoom((value) => (value === "focus" ? "orbit" : "focus"))}
                     aria-label={zoom === "focus" ? "Zoom out to orbit view" : "Zoom in on Europe"}
-                    data-cursor={zoom === "focus" ? "ORBIT" : "FOCUS"}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-titanium/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
                   >
                     {zoom === "focus" ? <Globe2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
@@ -195,7 +194,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                       setZoom("focus");
                     }}
                     aria-label="Re-centre the globe"
-                    data-cursor="RECENTRE"
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-titanium/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
                   >
                     <Crosshair size={15} aria-hidden="true" />
@@ -238,7 +236,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                       onFocus={() => setHoveredStop(item.id)}
                       onBlur={() => setHoveredStop(null)}
                       aria-pressed={isSelected}
-                      data-cursor="LOCATE"
                       className={cn(
                         "group relative grid w-full grid-cols-[2.2rem_1fr_auto] items-center gap-x-3 border-b border-titanium/[0.06] px-5 py-[0.7rem] text-left transition-colors duration-300",
                         isSelected ? "bg-amber/[0.09]" : isHovered ? "bg-titanium/[0.03]" : "bg-transparent",
@@ -288,7 +285,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                     <button
                       type="button"
                       onClick={() => setViewer({ list: frames, index: stopFrameIndex })}
-                      data-cursor="VIEW"
                       className="shrink-0 rounded-full border border-titanium/15 px-3 py-2 text-titanium transition-colors hover:border-amber hover:text-amber"
                     >
                       OPEN FRAME
@@ -298,8 +294,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
               ) : (
                 <span>
                   SELECT A WAYPOINT TO LOCK ON
-                  <br />
-                  <span className="text-steel">DISTANCES ARE GREAT-CIRCLE (HAVERSINE)</span>
                 </span>
               )}
             </footer>
@@ -307,7 +301,7 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
         </GlowGroup>
 
         {/* ══ Travel log — one photo card per place (CMS → Travel highlights) ══ */}
-        <div className="archive-head mt-24 lg:mt-28">
+        <div className="archive-head mt-16 lg:mt-20">
           <p className="telemetry text-ash">
             <span className="text-amber">B {"//"}</span> TRAVEL LOG · {pad(travel.length)} PLACES
           </p>
@@ -316,7 +310,7 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
           </h3>
         </div>
         <GlowGroup className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-          {travel.map((item, index) => {
+          {travel.map((item) => {
             const hasPhoto = Boolean(item.image.image);
             return (
               <BentoCard key={item.slug} className="archive-item" innerClassName="flex h-full flex-col p-2.5">
@@ -325,7 +319,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                   onClick={() => openTravel(item.slug)}
                   disabled={!hasPhoto}
                   aria-label={hasPhoto ? `Open photo — ${item.title}` : `${item.title} — photo not added yet`}
-                  data-cursor={hasPhoto ? "VIEW" : undefined}
                   className="group block text-left disabled:cursor-default"
                 >
                   <ImageSlot
@@ -334,7 +327,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                     alt={item.title}
                     aspect="4 / 3"
                     sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 45vw"
-                    tag={pad(index + 1)}
                   />
                 </button>
                 <div className="px-1.5 pb-1.5 pt-3">
@@ -347,7 +339,7 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
         </GlowGroup>
 
         {/* ══ Visual archive — newest album photos (CMS → Photo album) ═══════ */}
-        <div className="archive-head mt-24 flex flex-col gap-6 lg:mt-28 lg:flex-row lg:items-end lg:justify-between">
+        <div className="archive-head mt-16 flex flex-col gap-6 lg:mt-20 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="telemetry text-ash">
               <span className="text-amber">C {"//"}</span> VISUAL ARCHIVE · {pad(photos.length)} FRAMES
@@ -359,7 +351,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
           <Link
             href="/photography"
             data-magnetic
-            data-cursor="ALBUM"
             className="telemetry inline-flex h-12 items-center gap-2 self-start rounded-full bg-amber px-6 font-semibold text-obsidian lg:self-auto"
           >
             OPEN FULL ALBUM <ArrowRight size={14} aria-hidden="true" />
@@ -374,7 +365,6 @@ export default function TravelGallery({ travel, photos }: { travel: Highlight[];
                   type="button"
                   onClick={() => setViewer({ list: preview, index })}
                   aria-label={`Open “${photo.caption}”`}
-                  data-cursor="VIEW"
                   className="group block w-full text-left"
                 >
                   {photo.image ? (

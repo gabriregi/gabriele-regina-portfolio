@@ -148,9 +148,6 @@ export const ARENA = {
     label: "STRENGTH & HYPERTROPHY",
     detail: "Structured 5-day training split",
   },
-  /** Vocabulary for the interactive strike pad + marquee. */
-  strikes: ["JAB", "CROSS", "HOOK", "UPPERCUT", "LOW KICK", "TEEP", "KNEE", "ROUNDHOUSE"],
-  marquee: ["KICKBOXING", "MUAY THAI", "BLACK BELT", "EUROPEAN CHAMPION", "4× ITALIAN CHAMPION", "WORLDS TOP 5"],
 } as const;
 
 /* ──────────────────────────────────────────────────────────────────────────

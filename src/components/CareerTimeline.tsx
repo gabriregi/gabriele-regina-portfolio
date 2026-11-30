@@ -70,7 +70,6 @@ function traceX(points: TraceGeometry["points"], y: number): number {
   return points[points.length - 1][0];
 }
 
-const startYear = (period: string): string => period.match(/\d{4}/)?.[0] ?? "";
 
 function TraceSvg({ geometry, tone }: { geometry: TraceGeometry; tone: "dim" | "lit" }) {
   const lit = tone === "lit";
@@ -130,7 +129,9 @@ interface CareerTimelineProps {
   linkedin: string | null;
 }
 
-const periodOf = (entry: Experience): string => `${entry.start} – ${entry.end || "Present"}`.toUpperCase();
+/** "NOV 2025 – OCT 2026", "NOV 2026 – PRESENT", or a single month when start = end. */
+const periodOf = (entry: Experience): string =>
+  (entry.end === entry.start ? entry.start : `${entry.start} – ${entry.end || "Present"}`).toUpperCase();
 
 export default function CareerTimeline({ experience, linkedin }: CareerTimelineProps) {
   const root = useRef<HTMLElement>(null);
@@ -209,7 +210,7 @@ export default function CareerTimeline({ experience, linkedin }: CareerTimelineP
   );
 
   return (
-    <section id="career" ref={root} className="relative px-5 py-32 md:px-10 lg:py-44" aria-labelledby="career-title">
+    <section id="career" ref={root} className="relative px-5 py-20 md:px-10 lg:py-28" aria-labelledby="career-title">
       <div className="mx-auto max-w-[1320px]">
         <SectionHeading
           id="career-title"
@@ -219,7 +220,7 @@ export default function CareerTimeline({ experience, linkedin }: CareerTimelineP
           intro={CAREER_SECTION.intro}
         />
 
-        <div ref={list} className="relative mt-16 lg:mt-24">
+        <div ref={list} className="relative mt-12 lg:mt-16">
           {/* trace layers */}
           <div className="pointer-events-none absolute inset-0" aria-hidden="true">
             {geometry && <TraceSvg geometry={geometry} tone="dim" />}
@@ -242,8 +243,10 @@ export default function CareerTimeline({ experience, linkedin }: CareerTimelineP
                   data-milestone
                   data-lit="false"
                   className={cn(
-                    "group relative grid items-start gap-x-0 pb-12 pl-12 lg:grid-cols-[1fr_120px_1fr] lg:pb-20 lg:pl-0",
-                    "last:pb-28",
+                    "group relative grid items-start gap-x-0 pb-10 pl-12 lg:grid-cols-[1fr_120px_1fr] lg:pb-6 lg:pl-0",
+                    // alternate cards interleave on desktop → the timeline is about half as tall
+                    index > 0 && "lg:-mt-24",
+                    "last:pb-16",
                   )}
                 >
                   <BentoCard
@@ -282,27 +285,6 @@ export default function CareerTimeline({ experience, linkedin }: CareerTimelineP
                     <p className="mt-4 text-[15px] leading-relaxed text-fog">{entry.summary}</p>
                   </BentoCard>
 
-                  {/* opposite column: year in outline type */}
-                  <div
-                    className={cn(
-                      "pointer-events-none hidden select-none lg:row-start-1 lg:block",
-                      left ? "lg:col-start-3 lg:pl-10" : "lg:col-start-1 lg:pr-10 lg:text-right",
-                    )}
-                    aria-hidden="true"
-                  >
-                    <span className="telemetry text-ash">
-                      NODE {pad(index + 1)} / {pad(experience.length)}
-                    </span>
-                    <span
-                      className={cn(
-                        "block font-display text-[clamp(4rem,9vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.05em] transition-opacity duration-700",
-                        "text-outline-dim opacity-60 group-data-[lit=true]:opacity-100",
-                        "group-data-[lit=true]:[-webkit-text-stroke-color:rgba(245,158,11,0.55)]",
-                      )}
-                    >
-                      {startYear(entry.start)}
-                    </span>
-                  </div>
                 </li>
               );
             })}

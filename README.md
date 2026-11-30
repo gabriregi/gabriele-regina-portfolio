@@ -71,7 +71,7 @@ artists (4 weeks / 6 months). Without keys it keeps the curated rotation and sho
 src/
   app/
     layout.tsx               fonts (Syne / Inter / JetBrains Mono) + metadata
-    (site)/layout.tsx        background, Lenis, preloader, nav, cursor
+    (site)/layout.tsx        background, Lenis, preloader, nav
     (site)/page.tsx          the seven sections (+ JSON-LD)
     (site)/photography/      photo album (filters + lightbox)
     (print)/cv/page.tsx      print-ready CV built from the CMS content
@@ -83,11 +83,11 @@ keystatic.config.ts          CMS schema    ·    content/   CMS data (JSON)
     portfolio.ts             design constants (sections, telemetry, globe stops, arena stats)
     geo/globe.json           generated coastline data (scripts/build-geo.mjs)
   components/
-    Preloader · TelemetryCursor · BlueprintBackground · Nav · SmoothScroll
+    Preloader · BlueprintBackground · Nav · SmoothScroll
     Hero + hero/HeroCanvas3D           01  WebGL mechanism
     EngineeringHorizontal              02  pinned horizontal lab
     CareerTimeline                     03  scroll-scrubbed trace
-    CombatArena                        04  slams + strike counters
+    CombatArena                        04  title slam, achievement counters, photo cards
     MusicEqualizer                     05  vinyl + live FFT
     TravelGallery + travel/*           06  globe, flight log, travel cards, album preview
     PhotoAlbum · Lightbox · ImageSlot      /photography album, shared lightbox, HUD image slots
@@ -112,7 +112,7 @@ keystatic.config.ts          CMS schema    ·    content/   CMS data (JSON)
   `ScrollTrigger.update`, so scrolling, triggers and tweens share one clock.
   Reduced-motion users get native scrolling.
 - **Compositor-only motion**: DOM animation is limited to `transform`,
-  `opacity` and `clip-path` (cursor, spotlight grid, bento glow, timeline trace,
+  `opacity` and `clip-path` (spotlight grid, bento glow, timeline trace,
   slams, drawers, masonry Flip).
 - **Hero WebGL** (`src/three/mech`): true involute gear profiles with correct
   planetary kinematics (Willis equation, ring fixed, i = 4.5:1), a parametric

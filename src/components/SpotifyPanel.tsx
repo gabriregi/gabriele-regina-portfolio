@@ -80,7 +80,7 @@ function Art({ src, round = false, size }: { src: string | null; round?: boolean
 function Row({ index, href, art, title, sub, round }: { index: number; href: string; art: string | null; title: string; sub?: string; round?: boolean }) {
   return (
     <li>
-      <a href={href} target="_blank" rel="noopener noreferrer" data-cursor="SPOTIFY" className="group flex items-center gap-3 border-b border-titanium/[0.07] py-2.5">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-3 border-b border-titanium/[0.07] py-2.5">
         <span className="telemetry w-6 shrink-0 text-steel group-hover:text-amber">{pad(index + 1)}</span>
         <Art src={art} size={38} round={round} />
         <span className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ export function SpotifyPanel({ data, range, onRange }: SpotifyPanelProps) {
           {live ? "ON AIR" : data.recent ? `LAST PLAYED · ${timeAgo(data.recent.playedAt).toUpperCase()}` : "IDLE"}
         </p>
         {track ? (
-          <a href={track.url} target="_blank" rel="noopener noreferrer" data-cursor="SPOTIFY" className="group flex items-center gap-4">
+          <a href={track.url} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4">
             <Art src={track.image} size={84} />
             <span className="min-w-0">
               <span className="block truncate font-display text-xl font-bold uppercase leading-tight tracking-[-0.02em] text-titanium group-hover:text-amber">
@@ -136,7 +136,6 @@ export function SpotifyPanel({ data, range, onRange }: SpotifyPanelProps) {
                 type="button"
                 onClick={() => onRange(option.id)}
                 aria-pressed={range === option.id}
-                data-cursor="RANGE"
                 className={cn(
                   "telemetry rounded-full px-3 py-1.5 transition-colors",
                   range === option.id ? "bg-amber font-semibold text-obsidian" : "text-ash hover:text-titanium",

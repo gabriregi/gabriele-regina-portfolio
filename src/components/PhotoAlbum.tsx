@@ -39,7 +39,6 @@ export function PhotoAlbum({ photos }: { photos: Photo[] }) {
                 setOpen(null);
               }}
               aria-pressed={filter === option.id}
-              data-cursor="FILTER"
               className={cn(
                 "telemetry -mb-px border-b-2 px-3 py-3 transition-colors",
                 filter === option.id ? "border-amber text-titanium" : "border-transparent text-ash hover:text-titanium",
@@ -81,7 +80,6 @@ export function PhotoAlbum({ photos }: { photos: Photo[] }) {
                 type="button"
                 onClick={() => setOpen(index)}
                 aria-label={`Open “${photo.caption}”`}
-                data-cursor="VIEW"
                 className="group block w-full text-left"
               >
                 {photo.image ? (

@@ -104,7 +104,7 @@ export default config({
         company: fields.text({ label: "Company" }),
         location: fields.text({ label: "Location" }),
         start: fields.text({ label: "Start", description: "e.g. Nov 2025" }),
-        end: fields.text({ label: "End", description: "e.g. Oct 2026 — leave empty if current" }),
+        end: fields.text({ label: "End", description: "e.g. Oct 2026 — leave empty if current; same as Start for a single month" }),
         tag: fields.text({ label: "Tag", description: "Short uppercase label, e.g. HIGH-TECH MANUFACTURING" }),
         summary: fields.text({ label: "Summary", multiline: true }),
         order,
