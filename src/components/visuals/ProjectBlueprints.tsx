@@ -21,7 +21,7 @@ const LABEL = {
   letterSpacing: 1.3,
 } as const;
 
-function Frame({ children, code }: { children: ReactNode; code: string }) {
+function Frame({ children }: { children: ReactNode }) {
   return (
     <>
       <rect width="480" height="300" fill="#0B0B0E" stroke="none" />
@@ -30,11 +30,6 @@ function Frame({ children, code }: { children: ReactNode; code: string }) {
         <path d="M22 36V22H36M444 22H458V36M22 264V278H36M444 278H458V264" />
       </g>
       {children}
-      <g {...LABEL} fontSize="7">
-        <text x="452" y="274" textAnchor="end" fill="#71717A">
-          {code} · SCHEMATIC · NOT TO SCALE
-        </text>
-      </g>
     </>
   );
 }
@@ -296,12 +291,10 @@ const DRAWINGS: Record<BlueprintKind, () => ReactNode> = {
 
 export function ProjectBlueprint({
   kind,
-  code,
   title,
   className,
 }: {
   kind: BlueprintKind;
-  code: string;
   title: string;
   className?: string;
 }) {
@@ -319,7 +312,7 @@ export function ProjectBlueprint({
       role="img"
       aria-label={`Schematic blueprint — ${title}`}
     >
-      <Frame code={code}>
+      <Frame>
         <Drawing />
       </Frame>
     </svg>

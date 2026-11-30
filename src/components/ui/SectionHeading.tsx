@@ -28,8 +28,8 @@ interface SectionHeadingProps {
 const SIZE: Record<NonNullable<SectionHeadingProps["size"]>, string> = {
   // Syne ExtraBold is ~1.05em per capital: sizes are tuned so the longest
   // unbreakable word ("ENGINEERING", "COORDINATES") still fits a 320px phone.
-  lg: "text-[clamp(1.4rem,7.3vw,5.75rem)]",
-  xl: "text-[clamp(1.6rem,8.6vw,8rem)]",
+  lg: "text-[clamp(1.4rem,6vw,4.4rem)]",
+  xl: "text-[clamp(1.6rem,6.8vw,5.2rem)]",
 };
 
 /**

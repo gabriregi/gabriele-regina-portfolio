@@ -9,10 +9,10 @@ type Variant = "primary" | "glass" | "outline" | "dark" | "ghost";
 
 const VARIANT_CLASS: Record<Variant, string> = {
   primary:
-    "bg-amber text-obsidian font-semibold shadow-[0_0_0_1px_rgba(245,158,11,0.6),0_18px_50px_-18px_rgba(245,158,11,0.75)]",
+    "bg-amber text-obsidian font-semibold shadow-[0_0_0_1px_rgb(var(--c-amber)/0.6),0_18px_50px_-18px_rgb(var(--c-amber)/0.75)]",
   glass:
-    "border border-white/15 bg-white/[0.045] text-titanium backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
-  outline: "border border-white/15 text-titanium",
+    "border border-titanium/15 bg-titanium/[0.045] text-titanium backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]",
+  outline: "border border-titanium/15 text-titanium",
   dark: "bg-obsidian text-titanium border border-obsidian",
   ghost: "text-fog hover:text-titanium",
 };
@@ -22,7 +22,7 @@ interface CommonProps {
   variant?: Variant;
   className?: string;
   innerClassName?: string;
-  /** Label shown next to the telemetry cursor while hovering. */
+  /** @deprecated kept for call-site compatibility; the cursor overlay was removed. */
   cursorLabel?: string;
   /** Pull strength (fraction of the pointer offset). */
   strength?: number;
@@ -129,7 +129,7 @@ const BASE_CLASS =
   "mag-btn group h-12 rounded-full px-6 font-mono text-[11px] uppercase tracking-[0.16em] leading-none";
 
 export function MagneticButton(props: MagneticButtonProps) {
-  const { children, variant = "glass", className, innerClassName, cursorLabel, strength = 0.32 } = props;
+  const { children, variant = "glass", className, innerClassName, strength = 0.32 } = props;
   const ref = useMagnetic<HTMLElement>(strength);
 
   const content = (
@@ -145,7 +145,6 @@ export function MagneticButton(props: MagneticButtonProps) {
     className: cn(BASE_CLASS, VARIANT_CLASS[variant], className),
     "data-magnetic": true,
     "data-variant": variant,
-    "data-cursor": cursorLabel,
     "aria-label": props["aria-label"],
   };
 

@@ -1,0 +1,42 @@
+{
+  "title": "Automated Reusable Pipette Tip Cleaner",
+  "context": "EXPO 21 · Client: Circolab",
+  "role": "Group Leader",
+  "summary": "6-stage benchtop mechatronic cleaning system engineered for rapid batch cycle optimization and cost-effective manufacturability.",
+  "tags": [
+    "Mechatronics",
+    "Batch process",
+    "DFM",
+    "Team lead"
+  ],
+  "details": [
+    {
+      "label": "Role",
+      "value": "Group Leader"
+    },
+    {
+      "label": "Client",
+      "value": "Circolab"
+    },
+    {
+      "label": "Showcase",
+      "value": "EXPO 21"
+    },
+    {
+      "label": "Architecture",
+      "value": "6-stage benchtop mechatronic cleaning system"
+    },
+    {
+      "label": "Design drivers",
+      "value": "Rapid batch cycle optimization · cost-effective manufacturability"
+    },
+    {
+      "label": "Prototype housing",
+      "value": "Plastic-lined 9 mm wood"
+    }
+  ],
+  "cover": null,
+  "blueprint": "pipette",
+  "links": [],
+  "order": 0
+}

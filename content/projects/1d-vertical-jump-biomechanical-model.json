@@ -1,0 +1,33 @@
+{
+  "title": "1D Vertical Jump Biomechanical Model",
+  "context": "Biomechanics · Simulation",
+  "role": "",
+  "summary": "Lumped-parameter mass-spring-damper system modeled and simulated in MATLAB/Simulink to analyze human takeoff impulse and ground reaction dynamics.",
+  "tags": [
+    "Biomechanics",
+    "Simulink",
+    "Dynamics"
+  ],
+  "details": [
+    {
+      "label": "Model",
+      "value": "1D lumped-parameter mass–spring–damper"
+    },
+    {
+      "label": "Toolchain",
+      "value": "MATLAB / Simulink"
+    },
+    {
+      "label": "Analysis",
+      "value": "Human takeoff impulse · ground reaction dynamics"
+    },
+    {
+      "label": "Domain",
+      "value": "Sports biomechanics"
+    }
+  ],
+  "cover": null,
+  "blueprint": "jump",
+  "links": [],
+  "order": 1
+}

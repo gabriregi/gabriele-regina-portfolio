@@ -4,19 +4,14 @@ import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
-import { HERO, SITE } from "@/data/portfolio";
+import { HERO } from "@/data/portfolio";
 import { formatLatLon } from "@/lib/geo";
 import { EASE, gsap, MQ, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/math";
 import { scrollToTarget } from "@/lib/scroll";
 import { appStore, heroRuntime, useAppStore, useMediaQuery } from "@/lib/store";
 import { useWebGLSupport } from "@/lib/webgl";
-import {
-  BILL_OF_MATERIALS,
-  DAMPING_RATIO,
-  GEAR_RATIO,
-  NATURAL_FREQUENCY_HZ,
-} from "@/three/mech/spec";
+import { BILL_OF_MATERIALS } from "@/three/mech/spec";
 
 import { HeroFallback } from "./hero/HeroFallback";
 import { MagneticButton } from "./ui/MagneticButton";
@@ -25,13 +20,17 @@ import { TitleBlock } from "./ui/TitleBlock";
 
 const HeroCanvas3D = dynamic(() => import("./hero/HeroCanvas3D"), { ssr: false });
 
-const signed = (value: number, integers: number, decimals: number): string => {
-  const sign = value < 0 ? "−" : "+";
-  const [whole, fraction] = Math.abs(value).toFixed(decimals).split(".");
-  return `${sign}${whole.padStart(integers, "0")}${fraction ? `.${fraction}` : ""}`;
-};
+interface HeroProps {
+  /** From the CMS profile (/keystatic → Profile & Bio). */
+  name: string;
+  roles: readonly string[];
+  bio: string;
+  linkedin: string | null;
+}
 
-export default function Hero() {
+export default function Hero({ name, roles, bio, linkedin }: HeroProps) {
+  const [firstName, ...rest] = name.toUpperCase().split(" ");
+  const lastName = rest.join(" ");
   const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const loaded = useAppStore((s) => s.loaded);
@@ -68,30 +67,6 @@ export default function Hero() {
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
-
-  // Live simulation read-outs (≈ 14 Hz DOM writes, no React renders).
-  useEffect(() => {
-    const el = root.current;
-    if (!el || !inView) return;
-    const fields = {
-      x: el.querySelector<HTMLElement>("[data-tm='x']"),
-      v: el.querySelector<HTMLElement>("[data-tm='v']"),
-      sun: el.querySelector<HTMLElement>("[data-tm='sun']"),
-      carrier: el.querySelector<HTMLElement>("[data-tm='carrier']"),
-    };
-    let elapsed = 0;
-    const tick = (_time: number, deltaMs: number) => {
-      elapsed += deltaMs;
-      if (elapsed < 70) return;
-      elapsed = 0;
-      if (fields.x) fields.x.textContent = signed(heroRuntime.displacementMm, 2, 1);
-      if (fields.v) fields.v.textContent = signed(heroRuntime.velocityMmS, 3, 0);
-      if (fields.sun) fields.sun.textContent = heroRuntime.sunRpm.toFixed(1).padStart(5, "0");
-      if (fields.carrier) fields.carrier.textContent = heroRuntime.carrierRpm.toFixed(2).padStart(5, "0");
-    };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
-  }, [inView]);
 
   // Scroll choreography + pre-intro states.
   useGSAP(
@@ -176,7 +151,7 @@ export default function Hero() {
   const explore = () => scrollToTarget(HERO.cta.primary.target, { duration: 2 });
 
   return (
-    <section id="hero" ref={root} className="relative lg:h-[190svh]" aria-label="Introduction">
+    <section id="hero" ref={root} className="relative lg:h-[165svh]" aria-label="Introduction">
       <div className="relative overflow-hidden lg:sticky lg:top-0 lg:h-svh lg:min-h-[640px]">
         {/* ── 3D stage ─────────────────────────────────────────────────── */}
         <div
@@ -208,24 +183,18 @@ export default function Hero() {
           )}
         </div>
 
-        {/* ── HUD frame ────────────────────────────────────────────────── */}
-        <div className="hero-hud pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
-          <span className="ruler-y absolute bottom-24 left-4 top-24 w-2 opacity-60" />
-          <span className="ruler-x absolute bottom-4 left-24 right-24 h-2 opacity-60" />
-        </div>
-
         {/* ── Parts list (exploded end state) ──────────────────────────── */}
         <div
-          className="hero-bom telemetry invisible absolute left-10 top-1/2 z-10 hidden w-[min(30vw,430px)] -translate-y-1/2 border border-white/10 bg-obsidian/60 text-fog backdrop-blur-md lg:block"
+          className="hero-bom telemetry invisible absolute left-10 top-1/2 z-10 hidden w-[min(30vw,430px)] -translate-y-1/2 border border-titanium/10 bg-obsidian/60 text-fog backdrop-blur-md lg:block"
           aria-hidden="true"
         >
-          <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-titanium">
+          <div className="flex items-center justify-between border-b border-titanium/10 px-3 py-2 text-titanium">
             <span>
               <span className="text-amber">EXPLODED VIEW</span> — PARTS LIST
             </span>
             <span className="text-ash">SCALE 1 : 2</span>
           </div>
-          <div className="grid grid-cols-[2.6rem_1fr_2.4rem] border-b border-white/10 px-3 py-1.5 text-ash">
+          <div className="grid grid-cols-[2.6rem_1fr_2.4rem] border-b border-titanium/10 px-3 py-1.5 text-ash">
             <span>ITEM</span>
             <span>PART</span>
             <span className="text-right">QTY</span>
@@ -233,7 +202,7 @@ export default function Hero() {
           {BILL_OF_MATERIALS.map((row) => (
             <div
               key={row.item}
-              className="hero-bom-row grid grid-cols-[2.6rem_1fr_2.4rem] items-baseline border-b border-white/[0.06] px-3 py-1.5 last:border-b-0"
+              className="hero-bom-row grid grid-cols-[2.6rem_1fr_2.4rem] items-baseline border-b border-titanium/[0.06] px-3 py-1.5 last:border-b-0"
             >
               <span className="text-amber">{row.item}</span>
               <span className="normal-case text-titanium">
@@ -250,47 +219,21 @@ export default function Hero() {
           <div className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
             <TitleBlock section="hero" className="hero-block" />
 
-            {/* Live telemetry strip — written at ~14 Hz straight from the simulation */}
-            <aside
-              className={cn("hero-hud title-block telemetry hidden text-fog", show3D && "lg:grid")}
-              aria-label="Live simulation telemetry"
-            >
-              <span className="flex items-center gap-2 text-titanium">
-                <span className="live-dot" aria-hidden="true" /> LIVE SIM
-              </span>
-              <span className="normal-case">
-                x(t) <span data-tm="x" className="inline-block w-[5ch] text-right text-amber">+00.0</span> mm
-              </span>
-              <span className="hidden normal-case xl:block">
-                ẋ(t) <span data-tm="v" className="inline-block w-[4ch] text-right text-titanium">+000</span> mm/s
-              </span>
-              <span className="normal-case">
-                ω<sub>sun</sub>{" "}
-                <span data-tm="sun" className="inline-block w-[5ch] text-right text-titanium">000.0</span> rpm
-              </span>
-              <span className="hidden normal-case 2xl:block">
-                ω<sub>out</sub>{" "}
-                <span data-tm="carrier" className="inline-block w-[5ch] text-right text-titanium">00.00</span> rpm
-              </span>
-              <span className="hidden normal-case text-ash 2xl:block">
-                i = {GEAR_RATIO.toFixed(1)} : 1 · ζ = {DAMPING_RATIO.toFixed(2)} · fₙ = {NATURAL_FREQUENCY_HZ.toFixed(2)} Hz
-              </span>
-            </aside>
           </div>
 
           <div className="mt-8 lg:mt-auto">
             <h1 className="hero-name relative z-[1] font-display text-[clamp(2rem,10.7vw,5.4rem)] font-extrabold uppercase leading-[0.86] tracking-[-0.045em] text-titanium lg:text-[min(8.5vw,17svh)]">
               <span className="hero-name-first block">
-                <SplitChars text={HERO.name.first} />
+                <SplitChars text={firstName} />
               </span>
               <span className="hero-name-last block">
-                <SplitChars text={HERO.name.last} className="text-outline" />
+                <SplitChars text={lastName} className="text-outline" />
               </span>
             </h1>
 
             <div className="hero-copy relative z-10 mt-6 max-w-[44rem] lg:mt-[3.2svh]">
               <p className="hero-reveal telemetry flex flex-wrap items-center gap-x-2.5 gap-y-1 !text-[0.72rem] text-titanium md:!text-[0.78rem]">
-                {HERO.tagline.map((part, index) => (
+                {roles.map((part, index) => (
                   <span key={part} className="flex items-center gap-2.5">
                     {index > 0 && (
                       <span className="text-amber" aria-hidden="true">
@@ -302,7 +245,7 @@ export default function Hero() {
                 ))}
               </p>
 
-              <p className="hero-reveal telemetry mt-4 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-white/10 bg-white/[0.035] px-3.5 py-2 text-fog backdrop-blur-md sm:rounded-full">
+              <p className="hero-reveal telemetry mt-4 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-2xl border border-titanium/10 bg-titanium/[0.035] px-3.5 py-2 text-fog backdrop-blur-md sm:rounded-full">
                 <span className="live-dot mr-0.5" aria-hidden="true" />
                 <span>
                   LOC: <span className="text-titanium">{formatLatLon(HERO.telemetry.loc)}</span> (
@@ -319,7 +262,7 @@ export default function Hero() {
               </p>
 
               <p className="hero-reveal mt-5 max-w-[40rem] text-[15px] leading-relaxed text-fog lg:text-base">
-                {HERO.bio}
+                {bio}
               </p>
 
               <div className="hero-reveal mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -327,30 +270,25 @@ export default function Hero() {
                   {HERO.cta.primary.label}
                   <ArrowDown size={15} strokeWidth={2.4} aria-hidden="true" />
                 </MagneticButton>
-                <MagneticButton
-                  variant="glass"
-                  href={HERO.cta.secondary.href}
-                  external
-                  cursorLabel="OPEN LINKEDIN"
-                  className="h-[52px] px-7"
-                >
-                  {HERO.cta.secondary.label}
-                  <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
-                </MagneticButton>
+                {linkedin ? (
+                  <MagneticButton variant="glass" href={linkedin} external cursorLabel="OPEN LINKEDIN" className="h-[52px] px-7">
+                    {HERO.cta.secondary.label}
+                    <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
+                  </MagneticButton>
+                ) : null}
               </div>
             </div>
           </div>
 
           <div className="hero-hud telemetry relative z-10 mt-8 flex items-end justify-between gap-6 text-ash lg:mt-[3.4svh]">
             <span className="hero-scroll-hint flex items-center gap-2">
-              <span className="relative block h-7 w-px overflow-hidden bg-white/15">
+              <span className="relative block h-7 w-px overflow-hidden bg-titanium/15">
                 <span className="absolute inset-0 animate-[scan-y_1.8s_ease-in-out_infinite] bg-amber" />
               </span>
               SCROLL TO DISASSEMBLE
             </span>
-            <span className="hidden text-center md:block">{HERO.figure}</span>
-            <span className="text-right">
-              {SITE.revision} · <span className="text-fog">DRAG CURSOR / CLICK TO EXCITE</span>
+                        <span className="text-right">
+              <span className="text-fog">DRAG CURSOR / CLICK TO EXCITE</span>
             </span>
           </div>
         </div>

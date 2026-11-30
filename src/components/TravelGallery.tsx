@@ -1,39 +1,32 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Crosshair, Globe2, Maximize2, Navigation } from "lucide-react";
+import { ArrowRight, Crosshair, Globe2, Maximize2, Navigation } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 
 import {
   ARCHIVE,
   BASE_LOCATION,
-  MEDIA_CATEGORIES,
   TRAVEL_ROUTES,
   TRAVEL_STOPS,
-  type MediaCategory,
-  type ResolvedMedia,
 } from "@/data/portfolio";
 import { bearingDeg, formatLat, formatLon, haversineKm } from "@/lib/geo";
-import { EASE, Flip, gsap, MQ, useGSAP } from "@/lib/gsap";
-import { clamp, cn, pad } from "@/lib/math";
+import type { Highlight, Photo } from "@/lib/content.server";
+import { EASE, gsap, MQ, useGSAP } from "@/lib/gsap";
+import { cn, pad } from "@/lib/math";
 import { useMediaQuery } from "@/lib/store";
 import { useWebGLSupport } from "@/lib/webgl";
 
-import { Lightbox } from "./travel/Lightbox";
+import { ImageSlot } from "./ImageSlot";
+import { Lightbox } from "./Lightbox";
 import { RouteFallback } from "./travel/RouteFallback";
 import { BentoCard, GlowGroup } from "./ui/Bento";
 import { SectionHeading } from "./ui/SectionHeading";
-import { MediaFrame } from "./visuals/MediaFrame";
 
 const TravelGlobe = dynamic(() => import("./travel/TravelGlobe"), { ssr: false });
 
-type Filter = "all" | MediaCategory;
-
-const FILTERS: ReadonlyArray<{ id: Filter; label: string }> = [
-  { id: "all", label: "ALL" },
-  ...MEDIA_CATEGORIES.map((category) => ({ id: category.id, label: category.label })),
-];
 
 /* ── Derived route telemetry (computed, not hard-coded) ──────────────────── */
 const STOP_BY_ID = new Map(TRAVEL_STOPS.map((stop) => [stop.id, stop]));
@@ -45,18 +38,31 @@ const TRAJECTORY_KM = TRAVEL_ROUTES.filter((route) => route.kind === "trajectory
 const COUNTRY_COUNT = new Set(TRAVEL_STOPS.map((stop) => stop.country)).size;
 const km = (value: number): string => Math.round(value).toLocaleString("en-US");
 
-/** Masonry row span: the grid's row unit is 1/20 of a column width. */
-const rowSpan = (aspect: number): number => clamp(Math.round(20 / aspect), 9, 34);
 
 /**
- * SEC // 06 — interactive travel trajectory (WebGL globe + flight log) and the
- * filterable masonry archive with a shared-element lightbox.
+ * SEC // 06 — interactive travel trajectory (WebGL globe + flight log), travel
+ * photo cards and a preview of the photo album (full album at /photography).
+ * `travel` and `photos` come from the CMS (/keystatic).
  */
-export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
+const ALBUM_PREVIEW = 8;
+
+/** Travel highlights with a real photo, shaped for the shared lightbox. */
+const travelFrames = (travel: Highlight[]): Photo[] =>
+  travel
+    .filter((item) => item.image.image)
+    .map((item) => ({
+      id: item.slug,
+      caption: item.title,
+      location: item.subtitle,
+      date: null,
+      category: "places" as const,
+      image: item.image.image,
+      hint: item.image.hint,
+    }));
+
+export default function TravelGallery({ travel, photos }: { travel: Highlight[]; photos: Photo[] }) {
   const root = useRef<HTMLElement>(null);
   const globeCard = useRef<HTMLDivElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
-  const flipState = useRef<Flip.FlipState | null>(null);
 
   const webgl = useWebGLSupport();
   const reducedMotion = useMediaQuery(MQ.reduced);
@@ -66,12 +72,13 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
   const [selectedStop, setSelectedStop] = useState<string | null>(null);
   const [hoveredStop, setHoveredStop] = useState<string | null>(null);
 
-  const [filter, setFilter] = useState<Filter>("all");
-  const [viewer, setViewer] = useState<{ id: string; origin: string } | null>(null);
+  /** Open lightbox: which list and which index. */
+  const [viewer, setViewer] = useState<{ list: Photo[]; index: number } | null>(null);
 
-  const visible = filter === "all" ? media : media.filter((item) => item.category === filter);
+  const frames = travelFrames(travel);
+  const preview = photos.slice(0, ALBUM_PREVIEW);
   const stop = selectedStop ? (STOP_BY_ID.get(selectedStop) ?? null) : null;
-  const stopFrame = stop?.mediaId ? media.find((item) => item.id === stop.mediaId) : undefined;
+  const stopFrameIndex = stop?.travelSlug ? frames.findIndex((frame) => frame.id === stop.travelSlug) : -1;
 
   // Run the globe only while its card is on screen (and the tab is visible).
   useEffect(() => {
@@ -120,7 +127,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
           duration: 0.95,
           ease: EASE.out,
           stagger: { each: 0.045, from: "start" },
-          scrollTrigger: { trigger: ".archive-grid", start: "top 86%", once: true },
+          scrollTrigger: { trigger: ".archive-item", start: "top 88%", once: true },
           clearProps: "transform,opacity",
         });
       });
@@ -128,37 +135,13 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
     { scope: root },
   );
 
-  // Filter change: capture positions → React re-renders → Flip animates the reflow.
-  const changeFilter = (next: Filter) => {
-    if (next === filter) return;
-    if (grid.current && !reducedMotion) {
-      flipState.current = Flip.getState(grid.current.querySelectorAll(".archive-item"));
-    }
-    setFilter(next);
+  const openTravel = (slug: string) => {
+    const index = frames.findIndex((frame) => frame.id === slug);
+    if (index >= 0) setViewer({ list: frames, index });
   };
 
-  useGSAP(
-    () => {
-      const state = flipState.current;
-      flipState.current = null;
-      if (!state) return;
-      Flip.from(state, {
-        duration: 0.75,
-        ease: "power3.inOut",
-        absolute: true,
-        stagger: 0.012,
-        onEnter: (elements) =>
-          gsap.fromTo(elements, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.55, ease: EASE.out, delay: 0.12 }),
-        onLeave: (elements) => gsap.to(elements, { opacity: 0, scale: 0.86, duration: 0.35, ease: "power2.in" }),
-      });
-    },
-    { scope: grid, dependencies: [filter] },
-  );
-
-  const openViewer = (id: string) => setViewer({ id, origin: id });
-
   return (
-    <section id="archive" ref={root} className="relative px-5 py-28 md:px-10 lg:py-32" aria-labelledby="archive-title">
+    <section id="archive" ref={root} className="relative px-5 py-20 md:px-10 lg:py-28" aria-labelledby="archive-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading id="archive-title" section="archive" lines={ARCHIVE.headline} outlineLine={1} intro={ARCHIVE.intro} />
 
@@ -166,7 +149,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
         <GlowGroup className="coord-grid mt-14 grid gap-3 lg:mt-20 lg:grid-cols-[1.28fr_1fr]">
           <BentoCard className="coord-card" innerClassName="relative h-full overflow-hidden">
             <div ref={globeCard} className="relative aspect-[4/5] w-full sm:aspect-[5/4] lg:aspect-auto lg:h-full lg:min-h-[640px]">
-              <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgba(245,158,11,0.08),transparent_70%)]" aria-hidden="true" />
+              <div className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_45%,rgb(var(--c-amber)/0.08),transparent_70%)]" aria-hidden="true" />
               {webgl === false ? (
                 <div className="absolute inset-0 p-6">
                   <RouteFallback stops={TRAVEL_STOPS} routes={TRAVEL_ROUTES} selectedId={selectedStop} />
@@ -200,8 +183,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
                     type="button"
                     onClick={() => setZoom((value) => (value === "focus" ? "orbit" : "focus"))}
                     aria-label={zoom === "focus" ? "Zoom out to orbit view" : "Zoom in on Europe"}
-                    data-cursor={zoom === "focus" ? "ORBIT" : "FOCUS"}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-titanium/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
                   >
                     {zoom === "focus" ? <Globe2 size={15} aria-hidden="true" /> : <Maximize2 size={15} aria-hidden="true" />}
                   </button>
@@ -212,8 +194,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
                       setZoom("focus");
                     }}
                     aria-label="Re-centre the globe"
-                    data-cursor="RECENTRE"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-titanium/15 bg-obsidian/70 text-titanium backdrop-blur transition-colors hover:border-amber hover:text-amber"
                   >
                     <Crosshair size={15} aria-hidden="true" />
                   </button>
@@ -233,7 +214,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
           </BentoCard>
 
           <BentoCard className="coord-card" innerClassName="flex h-full flex-col">
-            <header className="telemetry flex items-center justify-between border-b border-white/[0.08] px-5 py-4 text-ash">
+            <header className="telemetry flex items-center justify-between border-b border-titanium/[0.08] px-5 py-4 text-ash">
               <span>
                 <span className="text-amber">FLIGHT LOG</span> {"//"} GREAT-CIRCLE FROM BASE
               </span>
@@ -255,10 +236,9 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
                       onFocus={() => setHoveredStop(item.id)}
                       onBlur={() => setHoveredStop(null)}
                       aria-pressed={isSelected}
-                      data-cursor="LOCATE"
                       className={cn(
-                        "group relative grid w-full grid-cols-[2.2rem_1fr_auto] items-center gap-x-3 border-b border-white/[0.06] px-5 py-[0.7rem] text-left transition-colors duration-300",
-                        isSelected ? "bg-amber/[0.09]" : isHovered ? "bg-white/[0.03]" : "bg-transparent",
+                        "group relative grid w-full grid-cols-[2.2rem_1fr_auto] items-center gap-x-3 border-b border-titanium/[0.06] px-5 py-[0.7rem] text-left transition-colors duration-300",
+                        isSelected ? "bg-amber/[0.09]" : isHovered ? "bg-titanium/[0.03]" : "bg-transparent",
                       )}
                     >
                       <span
@@ -291,7 +271,7 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
               })}
             </ul>
 
-            <footer className="telemetry min-h-[5.2rem] border-t border-white/[0.08] px-5 py-4 text-ash" aria-live="polite">
+            <footer className="telemetry min-h-[5.2rem] border-t border-titanium/[0.08] px-5 py-4 text-ash" aria-live="polite">
               {stop ? (
                 <div className="flex items-end justify-between gap-4">
                   <span>
@@ -301,12 +281,11 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
                       ? "HOME BASE"
                       : `BRG ${pad(bearingDeg(BASE_LOCATION, stop), 3)}° · ${km(haversineKm(BASE_LOCATION, stop))} KM FROM EINDHOVEN`}
                   </span>
-                  {stopFrame && (
+                  {stopFrameIndex >= 0 && (
                     <button
                       type="button"
-                      onClick={() => openViewer(stopFrame.id)}
-                      data-cursor="VIEW"
-                      className="shrink-0 rounded-full border border-white/15 px-3 py-2 text-titanium transition-colors hover:border-amber hover:text-amber"
+                      onClick={() => setViewer({ list: frames, index: stopFrameIndex })}
+                      className="shrink-0 rounded-full border border-titanium/15 px-3 py-2 text-titanium transition-colors hover:border-amber hover:text-amber"
                     >
                       OPEN FRAME
                     </button>
@@ -315,104 +294,123 @@ export default function TravelGallery({ media }: { media: ResolvedMedia[] }) {
               ) : (
                 <span>
                   SELECT A WAYPOINT TO LOCK ON
-                  <br />
-                  <span className="text-steel">DISTANCES ARE GREAT-CIRCLE (HAVERSINE)</span>
                 </span>
               )}
             </footer>
           </BentoCard>
         </GlowGroup>
 
-        {/* ══ Visual archive ═══════════════════════════════════════════ */}
-        <div className="archive-head mt-24 flex flex-col gap-7 lg:mt-28">
+        {/* ══ Travel log — one photo card per place (CMS → Travel highlights) ══ */}
+        <div className="archive-head mt-16 lg:mt-20">
+          <p className="telemetry text-ash">
+            <span className="text-amber">B {"//"}</span> TRAVEL LOG · {pad(travel.length)} PLACES
+          </p>
+          <h3 className="mt-3 font-display text-[clamp(2rem,4.6vw,4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-titanium">
+            Places <span className="text-outline">on the route</span>
+          </h3>
+        </div>
+        <GlowGroup className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+          {travel.map((item) => {
+            const hasPhoto = Boolean(item.image.image);
+            return (
+              <BentoCard key={item.slug} className="archive-item" innerClassName="flex h-full flex-col p-2.5">
+                <button
+                  type="button"
+                  onClick={() => openTravel(item.slug)}
+                  disabled={!hasPhoto}
+                  aria-label={hasPhoto ? `Open photo — ${item.title}` : `${item.title} — photo not added yet`}
+                  className="group block text-left disabled:cursor-default"
+                >
+                  <ImageSlot
+                    image={item.image.image}
+                    hint={item.image.hint}
+                    alt={item.title}
+                    aspect="4 / 3"
+                    sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 45vw"
+                  />
+                </button>
+                <div className="px-1.5 pb-1.5 pt-3">
+                  <p className="font-display text-sm font-bold uppercase leading-tight tracking-[-0.01em] text-titanium">{item.title}</p>
+                  {item.subtitle ? <p className="telemetry mt-1 text-ash">{item.subtitle}</p> : null}
+                </div>
+              </BentoCard>
+            );
+          })}
+        </GlowGroup>
+
+        {/* ══ Visual archive — newest album photos (CMS → Photo album) ═══════ */}
+        <div className="archive-head mt-16 flex flex-col gap-6 lg:mt-20 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="telemetry text-ash">
-              <span className="text-amber">B {"//"}</span> VISUAL ARCHIVE · {pad(media.length)} FRAMES
+              <span className="text-amber">C {"//"}</span> VISUAL ARCHIVE · {pad(photos.length)} FRAMES
             </p>
             <h3 className="mt-3 font-display text-[clamp(2rem,4.6vw,4rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-titanium">
-              Builds, fights, <span className="text-outline">cities &amp; food</span>
+              Moments, places, <span className="text-outline">people</span>
             </h3>
           </div>
-          <div className="lab-scroller -mx-5 overflow-x-auto px-5 pb-1 md:mx-0 md:overflow-visible md:px-0" role="group" aria-label="Filter the archive">
-            <div className="flex w-max gap-1.5 md:w-auto md:flex-wrap">
-              {FILTERS.map((option) => {
-                const count = option.id === "all" ? media.length : media.filter((item) => item.category === option.id).length;
-                const isActive = option.id === filter;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => changeFilter(option.id)}
-                    aria-pressed={isActive}
-                    data-cursor="FILTER"
-                    className={cn(
-                      "telemetry inline-flex h-10 items-center gap-2 rounded-full px-4 transition-colors duration-300",
-                      isActive ? "bg-amber font-semibold text-obsidian" : "border border-white/12 text-fog hover:border-amber/60 hover:text-titanium",
-                    )}
-                  >
-                    {option.label}
-                    <span className={isActive ? "text-obsidian/60" : "text-steel"}>{pad(count)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <Link
+            href="/photography"
+            data-magnetic
+            className="telemetry inline-flex h-12 items-center gap-2 self-start rounded-full bg-amber px-6 font-semibold text-obsidian lg:self-auto"
+          >
+            OPEN FULL ALBUM <ArrowRight size={14} aria-hidden="true" />
+          </Link>
         </div>
 
-        <div className="archive-wrap mt-8">
-          <div ref={grid} className="archive-grid -m-1.5">
-            {media.map((item, index) => {
-              const shown = filter === "all" || item.category === filter;
-              return (
+        {preview.length > 0 ? (
+          <ul className="mt-8 columns-2 gap-3 md:columns-3 xl:columns-4">
+            {preview.map((photo, index) => (
+              <li key={photo.id} className="archive-item mb-3 break-inside-avoid">
                 <button
-                  key={item.id}
                   type="button"
-                  data-flip-id={item.id}
-                  onClick={() => openViewer(item.id)}
-                  aria-label={`Open ${item.title}`}
-                  data-cursor="VIEW"
-                  className={cn("archive-item group block p-1.5 text-left", !shown && "hidden")}
-                  style={{ gridRow: `span ${rowSpan(item.aspect)}` }}
+                  onClick={() => setViewer({ list: preview, index })}
+                  aria-label={`Open “${photo.caption}”`}
+                  className="group block w-full text-left"
                 >
-                  <motion.span
-                    layoutId={`media-${item.id}`}
-                    layoutDependency={viewer?.origin ?? null}
-                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-                    className="relative block h-full w-full overflow-hidden rounded-lg border border-white/10 bg-ink"
-                  >
-                    <span className="absolute inset-0 block transition-transform duration-[1100ms] ease-expo group-hover:scale-[1.05]">
-                      <MediaFrame item={item} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" />
+                  {photo.image ? (
+                    <span className="relative block overflow-hidden rounded-lg border border-titanium/10 bg-ink">
+                      <Image
+                        src={photo.image.src}
+                        alt={photo.caption}
+                        width={photo.image.width}
+                        height={photo.image.height}
+                        sizes="(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 48vw"
+                        className="h-auto w-full transition-transform duration-[1100ms] ease-expo group-hover:scale-[1.04]"
+                      />
                     </span>
-                    <span className="absolute inset-0 block bg-[linear-gradient(180deg,rgba(9,9,11,0)_45%,rgba(9,9,11,0.9))] opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-                    <span className="telemetry absolute left-3 top-3 block bg-obsidian/75 px-1.5 py-0.5 text-[0.55rem] text-fog backdrop-blur">
-                      {pad(index + 1)}
-                    </span>
-                    <span className="absolute inset-x-3 bottom-3 block">
-                      <span className="telemetry block truncate text-[0.58rem] text-amber">{item.meta}</span>
-                      <span className="mt-0.5 block truncate font-display text-sm font-bold uppercase tracking-[-0.01em] text-titanium">
-                        {item.title}
-                      </span>
-                    </span>
-                  </motion.span>
+                  ) : (
+                    <ImageSlot image={null} hint={photo.hint} alt={photo.caption} aspect="4 / 5" sizes="25vw" />
+                  )}
+                  <span className="telemetry mt-2 block truncate text-ash transition-colors group-hover:text-amber">{photo.caption}</span>
                 </button>
-              );
-            })}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <ImageSlot
+                key={index}
+                image={null}
+                hint={`images/gallery/photo-${pad(index + 1)}.jpg`}
+                alt="Album photo"
+                aspect={index % 2 ? "3 / 4" : "4 / 3"}
+                sizes="25vw"
+                className="archive-item"
+              />
+            ))}
           </div>
-        </div>
+        )}
       </div>
 
-      <AnimatePresence>
-        {viewer && (
-          <Lightbox
-            key="lightbox"
-            items={visible.some((item) => item.id === viewer.id) ? visible : media}
-            id={viewer.id}
-            originId={viewer.origin}
-            onNavigate={(id) => setViewer((current) => (current ? { ...current, id } : current))}
-            onClose={() => setViewer(null)}
-          />
-        )}
-      </AnimatePresence>
+      {viewer ? (
+        <Lightbox
+          photos={viewer.list}
+          index={viewer.index}
+          onIndex={(index) => setViewer((current) => (current ? { ...current, index } : current))}
+          onClose={() => setViewer(null)}
+        />
+      ) : null}
     </section>
   );
 }

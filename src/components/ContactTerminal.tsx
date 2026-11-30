@@ -3,7 +3,7 @@
 import { ArrowUp, ArrowUpRight, Check, Copy, Download, Mail } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 
-import { BASE_LOCATION, CONTACT, LINKEDIN_DISPLAY, SITE, SOCIAL_LINKS } from "@/data/portfolio";
+import { BASE_LOCATION, CONTACT } from "@/data/portfolio";
 import { EASE, gsap, MQ, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/math";
 import { scrollToTarget } from "@/lib/scroll";
@@ -48,19 +48,29 @@ interface Channel {
   external: boolean;
 }
 
-const CHANNELS: Channel[] = [
-  { id: "linkedin", label: "LINKEDIN", href: SOCIAL_LINKS.linkedin, icon: LinkedinIcon, external: true },
-  { id: "github", label: "GITHUB", href: SOCIAL_LINKS.github, icon: GithubIcon, external: true },
-  { id: "email", label: "EMAIL", href: SOCIAL_LINKS.email ? `mailto:${SOCIAL_LINKS.email}` : null, icon: Mail, external: false },
-  { id: "instagram", label: "INSTAGRAM", href: SOCIAL_LINKS.instagram, icon: InstagramIcon, external: true },
-];
+export interface ContactLinks {
+  linkedin: string | null;
+  github: string | null;
+  instagram: string | null;
+  email: string | null;
+}
+
+/** Channels come from the CMS profile (/keystatic → Profile & Bio). */
+function channelsFor(links: ContactLinks): Channel[] {
+  return [
+    { id: "linkedin", label: "LINKEDIN", href: links.linkedin, icon: LinkedinIcon, external: true },
+    { id: "github", label: "GITHUB", href: links.github, icon: GithubIcon, external: true },
+    { id: "email", label: "EMAIL", href: links.email ? `mailto:${links.email}` : null, icon: Mail, external: false },
+    { id: "instagram", label: "INSTAGRAM", href: links.instagram, icon: InstagramIcon, external: true },
+  ];
+}
 
 function PendingChip({ label, icon: Icon }: { label: string; icon: ComponentType<{ size?: number }> }) {
   return (
     <span
       aria-disabled="true"
-      title="Not configured yet — set it in src/data/portfolio.ts (SOCIAL_LINKS)"
-      className="telemetry inline-flex h-12 items-center gap-2.5 rounded-full border border-dashed border-white/12 px-5 text-steel"
+      title="Not configured yet — add it in /keystatic → Profile & Bio"
+      className="telemetry inline-flex h-12 items-center gap-2.5 rounded-full border border-dashed border-titanium/12 px-5 text-steel"
     >
       <Icon size={15} />
       {label}
@@ -83,7 +93,16 @@ function Prompt() {
  * `cv` is resolved on the server: the download trigger only becomes a link
  * when the PDF really exists in /public.
  */
-export default function ContactTerminal({ cv }: { cv: string | null }) {
+interface ContactTerminalProps {
+  cv: string | null;
+  name: string;
+  status: string;
+  links: ContactLinks;
+}
+
+export default function ContactTerminal({ cv, name, status, links }: ContactTerminalProps) {
+  const channels = channelsFor(links);
+  const linkedinDisplay = links.linkedin?.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") ?? "";
   const root = useRef<HTMLElement>(null);
   const [copied, setCopied] = useState(false);
 
@@ -95,11 +114,12 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
 
   const copyProfile = async () => {
     try {
-      await navigator.clipboard.writeText(SOCIAL_LINKS.linkedin);
+      if (!links.linkedin) return;
+      await navigator.clipboard.writeText(links.linkedin);
     } catch {
       // Clipboard API unavailable (insecure context / old browser): legacy path.
       const field = document.createElement("textarea");
-      field.value = SOCIAL_LINKS.linkedin;
+      field.value = links.linkedin ?? "";
       field.setAttribute("readonly", "");
       field.style.position = "fixed";
       field.style.opacity = "0";
@@ -151,17 +171,6 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
           stagger: 0.1,
           scrollTrigger: { trigger: ".contact-grid", start: "top 82%", once: true },
         });
-
-        gsap.fromTo(
-          ".contact-wordmark",
-          { yPercent: 38, opacity: 0.2 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            ease: "none",
-            scrollTrigger: { trigger: ".contact-wordmark", start: "top bottom", end: "bottom bottom", scrub: true },
-          },
-        );
       });
     },
     { scope: root },
@@ -170,14 +179,14 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
   const year = process.env.NEXT_PUBLIC_BUILD_YEAR ?? "2026";
 
   return (
-    <footer id="contact" ref={root} className="relative overflow-hidden px-5 pt-28 md:px-10 lg:pt-32" aria-labelledby="contact-title">
+    <footer id="contact" ref={root} className="relative overflow-hidden px-5 pt-20 md:px-10 lg:pt-28" aria-labelledby="contact-title">
       <div className="mx-auto max-w-[1480px]">
         <SectionHeading id="contact-title" section="contact" lines={CONTACT.headline} outlineLine={1} />
 
         <GlowGroup className="contact-grid mt-14 grid gap-3 lg:mt-20 lg:grid-cols-[1.3fr_1fr]">
           {/* ── Terminal ─────────────────────────────────────────────── */}
           <BentoCard className="contact-card" innerClassName="terminal-scan relative flex h-full flex-col overflow-hidden">
-            <header className="telemetry flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-3.5 text-ash">
+            <header className="telemetry flex items-center justify-between gap-4 border-b border-titanium/[0.08] px-5 py-3.5 text-ash">
               <span className="flex items-center gap-3">
                 <span className="flex gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-amber" />
@@ -203,7 +212,7 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
                   </p>
                   <p className={cn("term-out mt-1 pl-0 text-fog", line.cmd.includes("status") && "flex items-start gap-2.5 text-amber")}>
                     {line.cmd.includes("status") && <span className="live-dot mt-[0.45em] shrink-0" aria-hidden="true" />}
-                    <span>{line.out}</span>
+                    <span>{line.cmd.includes("status") ? `STATUS: ${status.toUpperCase()}` : line.out}</span>
                   </p>
                 </div>
               ))}
@@ -216,7 +225,7 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
                   <span className="term-cmd">open --channels</span>
                 </p>
                 <div className="term-out mt-3 flex flex-wrap gap-2.5">
-                  {CHANNELS.map((channel) =>
+                  {channels.map((channel) =>
                     channel.href ? (
                       <MagneticButton
                         key={channel.id}
@@ -277,7 +286,6 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
                   </span>
                   FEATURED NETWORK
                 </span>
-                <span>NODE 01</span>
               </div>
 
               <p className="mt-8 font-display text-[clamp(1.6rem,2.75vw,2.5rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.04em]">
@@ -287,19 +295,19 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
                 <br />
                 LinkedIn
               </p>
-              <p className="mt-5 break-all font-mono text-sm font-medium text-obsidian/80">{LINKEDIN_DISPLAY}</p>
+              <p className="mt-5 break-all font-mono text-sm font-medium text-obsidian/80">{linkedinDisplay}</p>
 
               <p className="telemetry mt-6 flex items-start gap-2.5 border-y border-obsidian/15 py-3.5 font-semibold leading-relaxed text-obsidian">
                 <span className="relative mt-[0.3em] inline-flex h-2 w-2 shrink-0">
                   <span className="absolute inset-0 animate-[ping-ring_1.6s_ease-out_infinite] rounded-full border border-copper" />
                   <span className="relative h-2 w-2 rounded-full bg-copper" />
                 </span>
-                <span>STATUS: {SITE.status}</span>
+                <span>STATUS: {status.toUpperCase()}</span>
               </p>
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-2.5">
-              <MagneticButton variant="dark" href={SOCIAL_LINKS.linkedin} external cursorLabel="LAUNCH" className="px-7">
+              <MagneticButton variant="dark" href={links.linkedin ?? "#contact"} external={Boolean(links.linkedin)} cursorLabel="LAUNCH" className="px-7">
                 LAUNCH PROFILE
                 <ArrowUpRight size={15} strokeWidth={2.3} aria-hidden="true" />
               </MagneticButton>
@@ -307,7 +315,6 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
                 type="button"
                 onClick={copyProfile}
                 data-magnetic
-                data-cursor={copied ? "COPIED" : "COPY URL"}
                 className="telemetry inline-flex h-12 items-center gap-2.5 rounded-full border border-obsidian/25 px-5 font-semibold text-obsidian transition-colors duration-300 hover:bg-obsidian hover:text-titanium"
               >
                 {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
@@ -318,23 +325,14 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
         </GlowGroup>
 
         {/* ── Colophon ───────────────────────────────────────────────── */}
-        <div className="telemetry mt-10 flex flex-col gap-4 border-t border-white/[0.08] pt-6 text-ash md:flex-row md:items-center md:justify-between">
+        <div className="telemetry mt-10 flex flex-col gap-4 border-t border-titanium/[0.08] pt-6 text-ash md:flex-row md:items-center md:justify-between">
           <span>
-            © {year} {SITE.name.toUpperCase()} <span className="text-steel">{"//"}</span> {SITE.revision}
-          </span>
-          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            BUILT WITH
-            {CONTACT.stack.map((tool) => (
-              <span key={tool} className="rounded-full border border-white/10 px-2 py-0.5 text-[0.58rem] text-fog">
-                {tool}
-              </span>
-            ))}
+            © {year} {name.toUpperCase()}
           </span>
           <button
             type="button"
             onClick={() => scrollToTarget(0, { duration: 2.2 })}
             data-magnetic
-            data-cursor="TOP"
             className="inline-flex items-center gap-2 self-start text-titanium transition-colors hover:text-amber md:self-auto"
           >
             BACK TO TOP <ArrowUp size={13} aria-hidden="true" />
@@ -342,12 +340,6 @@ export default function ContactTerminal({ cv }: { cv: string | null }) {
         </div>
       </div>
 
-      <p
-        className="contact-wordmark text-outline-dim pointer-events-none mt-10 select-none whitespace-nowrap text-center font-display text-[6.25vw] font-extrabold uppercase leading-[0.8] tracking-[-0.04em]"
-        aria-hidden="true"
-      >
-        {SITE.name}
-      </p>
     </footer>
   );
 }

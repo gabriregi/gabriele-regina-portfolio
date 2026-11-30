@@ -2,23 +2,29 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { SECTIONS, SOCIAL_LINKS } from "@/data/portfolio";
+import { SECTIONS } from "@/data/portfolio";
 import { ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/math";
 import { lockScroll, scrollToTarget, unlockScroll } from "@/lib/scroll";
 import { appStore, useAppStore } from "@/lib/store";
 
+import { ThemeToggle } from "./ThemeToggle";
 import { Monogram } from "./ui/BrandIcons";
 
 const EXPO = [0.16, 1, 0.3, 1] as const;
 
-export default function Nav() {
+export default function Nav({ linkedin }: { linkedin: string | null }) {
   const header = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const active = useAppStore((s) => s.activeSection);
   const loaded = useAppStore((s) => s.loaded);
+  const pathname = usePathname();
+  const router = useRouter();
+  const onHome = pathname === "/";
 
   // Scroll progress hairline + glass state + hide-on-scroll-down.
   useGSAP(
@@ -74,6 +80,11 @@ export default function Nav() {
   const go = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     event.preventDefault();
     setOpen(false);
+    // Off the home page (e.g. /photography) the sections live on "/".
+    if (!onHome) {
+      router.push(id === "hero" ? "/" : `/#${id}`);
+      return;
+    }
     scrollToTarget(`#${id}`, { duration: 1.6 });
     history.replaceState(null, "", id === "hero" ? location.pathname : `#${id}`);
   };
@@ -89,7 +100,7 @@ export default function Nav() {
         )}
       >
         <div
-          className="absolute inset-0 border-b border-white/[0.07] bg-obsidian/70 opacity-0 backdrop-blur-xl transition-opacity duration-500 group-[.is-solid]/nav:opacity-100"
+          className="absolute inset-0 border-b border-titanium/[0.07] bg-obsidian/70 opacity-0 backdrop-blur-xl transition-opacity duration-500 group-[.is-solid]/nav:opacity-100"
           aria-hidden="true"
         />
         <div
@@ -104,13 +115,10 @@ export default function Nav() {
             href="#hero"
             onClick={(e) => go(e, "hero")}
             className="flex items-center gap-3 text-titanium"
-            data-cursor="TOP"
             aria-label="Gabriele Regina — back to top"
           >
             <Monogram size={34} />
-            <span className="telemetry hidden sm:block">
-              GABRIELE REGINA <span className="text-ash">{"// PORTFOLIO"}</span>
-            </span>
+            <span className="telemetry hidden sm:block">GABRIELE REGINA</span>
           </a>
 
           <nav className="hidden items-center lg:flex" aria-label="Sections">
@@ -142,23 +150,35 @@ export default function Nav() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/photography"
+              aria-current={pathname === "/photography" ? "page" : undefined}
+              className={cn(
+                "telemetry hidden px-2 transition-colors duration-300 xl:inline",
+                pathname === "/photography" ? "text-amber" : "text-ash hover:text-titanium",
+              )}
+            >
+              ALBUM
+            </Link>
+            <ThemeToggle />
+            {linkedin ? (
             <a
-              href={SOCIAL_LINKS.linkedin}
+              href={linkedin}
               target="_blank"
               rel="noopener noreferrer"
               data-magnetic
-              data-cursor="LINKEDIN"
-              className="telemetry hidden h-9 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber md:inline-flex"
+              className="telemetry hidden h-9 items-center gap-2 rounded-full border border-titanium/15 bg-titanium/[0.04] px-4 text-titanium transition-colors duration-300 hover:border-amber/70 hover:text-amber md:inline-flex"
             >
               LINKEDIN <ArrowUpRight size={13} strokeWidth={2} aria-hidden="true" />
             </a>
+            ) : null}
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="relative z-[60] inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-titanium lg:hidden"
+              className="relative z-[60] inline-flex h-10 w-10 items-center justify-center rounded-full border border-titanium/15 bg-titanium/[0.04] text-titanium lg:hidden"
             >
               {open ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
             </button>
@@ -192,7 +212,7 @@ export default function Nav() {
                     <a
                       href={`#${section.id}`}
                       onClick={(e) => go(e, section.id)}
-                      className="flex items-baseline gap-4 border-b border-white/[0.07] py-3"
+                      className="flex items-baseline gap-4 border-b border-titanium/[0.07] py-3"
                     >
                       <span className="telemetry text-amber">{section.code}</span>
                       <span
@@ -208,14 +228,25 @@ export default function Nav() {
                 ))}
               </ul>
             </nav>
-            <a
-              href={SOCIAL_LINKS.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="telemetry inline-flex h-12 items-center justify-center gap-2 rounded-full bg-amber font-semibold text-obsidian"
-            >
-              CONNECT ON LINKEDIN <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/photography"
+                onClick={() => setOpen(false)}
+                className="telemetry inline-flex h-12 items-center justify-center rounded-full border border-titanium/15 text-titanium"
+              >
+                PHOTO ALBUM
+              </Link>
+              {linkedin ? (
+                <a
+                  href={linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="telemetry inline-flex h-12 items-center justify-center gap-2 rounded-full bg-amber font-semibold text-obsidian"
+                >
+                  CONNECT ON LINKEDIN <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ) : null}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

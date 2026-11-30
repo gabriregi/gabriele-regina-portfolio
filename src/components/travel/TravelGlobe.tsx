@@ -255,7 +255,6 @@ export default function TravelGlobe(props: TravelGlobeProps) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={onPointerLeave}
-      data-cursor={hoveredId ? "SELECT" : "DRAG"}
     >
       <Canvas
         flat
@@ -294,7 +293,7 @@ export default function TravelGlobe(props: TravelGlobeProps) {
                 stop.role !== "STOP" ? "left-5 top-[-0.6rem]" : "bottom-3 left-3",
                 stop.id === selectedId || stop.id === hoveredId || stop.role !== "STOP"
                   ? "border-amber text-titanium"
-                  : "border-white/30 text-fog",
+                  : "border-titanium/30 text-fog",
               )}
             >
               {stop.name.toUpperCase()}

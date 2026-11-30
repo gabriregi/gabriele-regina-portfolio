@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 import { BASE_LOCATION, SITE } from "@/data/portfolio";
 import { formatLatLon } from "@/lib/geo";
@@ -26,7 +27,24 @@ const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(re
  * reveals the site with a mechanical louvre shutter: eight slats that rotate
  * shut (scaleY → 0) in sequence. Transform/opacity only.
  */
+/**
+ * The boot shutter only plays on a first visit to the home page (where it waits
+ * for the 3D hero). Other entry routes, e.g. /photography, open immediately.
+ */
 export default function Preloader() {
+  const pathname = usePathname();
+  const [boot] = useState(() => pathname === "/");
+  return boot ? <BootShutter /> : <SkipBoot />;
+}
+
+function SkipBoot() {
+  useEffect(() => {
+    appStore.set({ loaded: true, heroReady: true });
+  }, []);
+  return null;
+}
+
+function BootShutter() {
   const root = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
 
@@ -120,7 +138,7 @@ export default function Preloader() {
         />
       ))}
 
-      <div data-pl-edge className="pointer-events-none absolute inset-3 border border-white/[0.07] md:inset-5" />
+      <div data-pl-edge className="pointer-events-none absolute inset-3 border border-titanium/[0.07] md:inset-5" />
 
       <div data-pl-content className="absolute inset-0 flex flex-col justify-between p-6 md:p-10">
         <div className="telemetry flex items-start justify-between text-fog">
@@ -141,7 +159,7 @@ export default function Preloader() {
             </span>
             <span className="mb-[0.5em] font-mono text-sm font-medium tracking-[0.2em] text-amber">%</span>
           </div>
-          <div className="h-px w-full max-w-[720px] bg-white/10">
+          <div className="h-px w-full max-w-[720px] bg-titanium/10">
             <div data-pl-bar className="h-full origin-left bg-amber" style={{ transform: "scaleX(0)" }} />
           </div>
         </div>
