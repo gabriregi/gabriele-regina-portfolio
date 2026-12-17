@@ -33,6 +33,8 @@ export type PhotoCategory = "moments" | "places" | "people" | "situations";
 export interface Photo {
   id: string;
   caption: string;
+  description: string;
+  credit: string;
   location: string;
   date: string | null;
   category: PhotoCategory;
@@ -122,6 +124,8 @@ export const getPhotos = cache(async (): Promise<Photo[]> => {
       return {
         id: slug,
         caption: entry.caption,
+        description: entry.description,
+        credit: entry.credit,
         location: entry.location,
         date: entry.date,
         category: entry.category,
@@ -147,6 +151,8 @@ export const getPhotos = cache(async (): Promise<Photo[]> => {
     photos.push({
       id: `file-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
       caption: name.replace(/[-_]+/g, " ").replace(/\b\p{L}/gu, (c) => c.toUpperCase()),
+      description: "",
+      credit: "",
       location: "",
       date: null,
       category: "moments",

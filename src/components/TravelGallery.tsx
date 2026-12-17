@@ -53,6 +53,8 @@ const travelFrames = (travel: Highlight[]): Photo[] =>
     .map((item) => ({
       id: item.slug,
       caption: item.title,
+      description: item.description ?? "",
+      credit: "",
       location: item.subtitle,
       date: null,
       category: "places" as const,

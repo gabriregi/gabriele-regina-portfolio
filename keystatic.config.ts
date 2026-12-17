@@ -188,8 +188,14 @@ export default config({
       format: { data: "json" },
       columns: ["category", "date"],
       schema: {
-        caption: fields.slug({ name: { label: "Caption" } }),
+        caption: fields.slug({ name: { label: "Title (short caption)" } }),
         image: image("gallery", "Photo"),
+        description: fields.text({
+          label: "Description (long caption)",
+          description: "Shown under the photo in the viewer. Optional.",
+          multiline: true,
+        }),
+        credit: fields.text({ label: "Credit / photographer", description: "Optional, e.g. “Photo: Name”." }),
         location: fields.text({ label: "Location" }),
         date: fields.date({ label: "Date" }),
         category: fields.select({

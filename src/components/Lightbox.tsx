@@ -110,6 +110,10 @@ export function Lightbox({ photos, index, onIndex, onClose }: LightboxProps) {
             <p className="text-sm text-fog">
               {[photo.location, photo.date ? dateFormat.format(new Date(photo.date)) : null].filter(Boolean).join(" · ")}
             </p>
+            {photo.description ? (
+              <p className="mt-3 max-w-[70ch] whitespace-pre-line text-[15px] leading-relaxed text-fog">{photo.description}</p>
+            ) : null}
+            {photo.credit ? <p className="telemetry mt-2 text-ash">{photo.credit}</p> : null}
           </div>
           <span className="telemetry rounded-full border border-amber/60 px-2.5 py-1 text-amber">{photo.category}</span>
         </div>
