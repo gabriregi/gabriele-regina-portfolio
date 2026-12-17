@@ -71,6 +71,8 @@ export default function CombatArena({ highlights }: { highlights: Highlight[] })
           hit(target);
           return;
         }
+        // HTML ships the final value (no-JS safe); reset to 0 only once the animation is armed.
+        el.textContent = "0";
         const proxy = { value: 0 };
         let shown = 0;
         gsap.to(proxy, {
@@ -204,7 +206,7 @@ export default function CombatArena({ highlights }: { highlights: Highlight[] })
                     className="inline-block origin-bottom-left text-[clamp(4.5rem,8.4vw,7.8rem)] tabular-nums will-change-transform"
                     aria-hidden="true"
                   >
-                    0
+                    {stat.value}
                   </span>
                   <span className="ml-1 text-[clamp(1.6rem,2.9vw,2.6rem)] text-amber" aria-hidden="true">
                     {stat.suffix}
